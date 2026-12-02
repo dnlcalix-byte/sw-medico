@@ -1,0 +1,2152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Planificación</title>
+<meta name="theme-color" content="#1f4e79">
+<link rel="manifest" href="planificacion-manifest.json">
+<style>
+  :root{--fondo:#f4f6f9;--tinta:#1d2733;--suave:#5b6775;--borde:#d7dde5;--marca:#1f4e79}
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  input.buscar{display:block;width:100%;max-width:28em;font:inherit;padding:8px;margin:6px 0;border:1px solid var(--borde);border-radius:6px}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--fondo);color:var(--tinta);font-size:16px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--marca);color:#fff;padding:12px 16px}
+  header h1{font-size:20px;margin:0}
+  header a{color:#cfd9e8;text-decoration:none;padding:8px 12px;border:1px solid #cfd9e8;border-radius:6px}
+  main{max-width:760px;margin:0 auto;padding:16px}
+  .tarjeta{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:14px 16px;margin:0 0 14px}
+  .s{color:var(--suave);font-size:14px}
+  #estado{font-weight:600}
+  #agenda{list-style:none;margin:0;padding:0}
+  #agenda li{padding:10px 0;border-top:1px solid var(--borde)}
+  #agenda li:first-child{border-top:0}
+  #agenda .nombre{display:block;font-weight:600}
+  #agenda .donde{display:block;color:var(--suave);font-size:14px}
+  button{font:inherit;padding:10px 16px;border-radius:6px;border:1px solid var(--marca);background:#fff;color:var(--marca)}
+  button:disabled{opacity:.5}
+  #configCaja h3{font-size:17px;margin:18px 0 6px}
+  #configCaja ul{list-style:none;margin:0;padding:0}
+  #configCaja li{padding:8px 0;border-top:1px solid var(--borde);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  #configCaja li span{display:block}
+  #configCaja input[type=text],#configCaja input[type=number],#configCaja input[type=time],#configCaja input[type=date],#configCaja select{font:inherit;padding:6px 8px;border:1px solid var(--borde);border-radius:6px}
+  #configCaja .editor{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+  #cfgEstado{font-weight:600}
+  #semanaCaja h3,#aprobarCaja h3{font-size:17px;margin:18px 0 6px}
+  #semanaCaja ul,#aprobarCaja ul{list-style:none;margin:0;padding:0}
+  #semanaCaja li,#aprobarCaja li{padding:8px 0;border-top:1px solid var(--borde);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  #semanaCaja li span,#aprobarCaja li span{display:block}
+  #semanaCaja .cliente,#aprobarCaja .cliente{font-weight:600}
+  #semanaCaja .fz,#aprobarCaja .fz{color:#8a4b00}
+  #semanaCaja input,#semanaCaja select,#aprobarCaja input{font:inherit;padding:6px 8px;border:1px solid var(--borde);border-radius:6px}
+  #semanaCaja .editor,#aprobarCaja .editor,#semanaCaja .hist{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+  #semanaCaja .hist{flex-direction:column}
+  #semNueva{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  #semEstado,#apEstado{font-weight:600}
+  #avisoCaja h3{font-size:17px;margin:18px 0 6px}
+  #avisoCaja ul{list-style:none;margin:0;padding:0}
+  #avisoCaja li{padding:8px 0;border-top:1px solid var(--borde);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  #avisoCaja li span{display:block}
+  #avisoCaja li .nombre{font-weight:600}
+  #avisoCaja .avTexto{white-space:pre-wrap;border:1px solid var(--borde);border-radius:6px;padding:10px 12px;background:var(--fondo)}
+  #avisoCaja .editor{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+  #avisoCaja label{display:block}
+  #avisoCaja textarea{display:block;width:100%;font:inherit;padding:8px;border:1px solid var(--borde);border-radius:6px}
+  #avisoCaja input[type=text],#avisoCaja input[type=number]{font:inherit;padding:6px 8px;border:1px solid var(--borde);border-radius:6px}
+  #avEstado{font-weight:600}
+  #marcasCaja ul{list-style:none;margin:0;padding:0}
+  #marcasCaja li{padding:8px 0;border-top:1px solid var(--borde);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  #marcasCaja li span{display:block}
+  #marcasCaja .cliente{font-weight:600}
+  #marcasCaja select{font:inherit;padding:6px 8px;border:1px solid var(--borde);border-radius:6px}
+  #semanaCaja .marca,#marcasCaja .marca{flex-basis:100%;color:var(--suave)}
+  #mkEstado{font-weight:600}
+  #revisionCaja h3{font-size:17px;margin:18px 0 6px}
+  #revisionCaja ul{list-style:none;margin:0;padding:0}
+  #revisionCaja li{padding:8px 0;border-top:1px solid var(--borde);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  #revisionCaja li span{display:block}
+  #revisionCaja .cliente{font-weight:600}
+  #revisionCaja select,#revisionCaja input{font:inherit;padding:6px 8px;border:1px solid var(--borde);border-radius:6px}
+  #revisionCaja .marca,#revisionCaja .revision{flex-basis:100%;color:var(--suave)}
+  #revisionCaja .editor{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+  #rvEstado{font-weight:600}
+  #cypCaja h3{font-size:17px;margin:18px 0 6px}
+  #cypCaja ul{list-style:none;margin:0;padding:0}
+  #cypCaja li{padding:8px 0;border-top:1px solid var(--borde);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  #cypCaja li span{display:block}
+  #cypCaja .nombre,#cypCaja .metodo,#cypCaja .producto{font-weight:600}
+  #cypCaja .fuente,#cypCaja .validado,#cypCaja .asignado{flex-basis:100%;color:var(--suave)}
+  #cypCaja input,#cypCaja select{font:inherit;padding:6px 8px;border:1px solid var(--borde);border-radius:6px}
+  #cypCaja .editor{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+  #cyEstado{font-weight:600}
+</style>
+</head>
+<body>
+<!--
+  Fase 2 de Planificacion, encargo P1 (2026-11-22): cascaron del modulo.
+  Plan: salida/plan-fase2-planificacion.md (secciones 1.3, 1.4, 2, 3 y 7.5). Decisiones
+  F2-1a, F2-2a, F2-3b, F2-4a, F2-5a, F2-14a, F2-21a y F2-22a.
+  - Usa la sesion de index.html (mismo origen): lee sdim_nube y sdim_sesion en CADA peticion,
+    sin copia en memoria. Sin sesion o sin conexion manda a index.html; no tiene ventana de
+    entrar ni formulario de contrasena.
+  - Renueva la sesion con las protecciones ensayadas en P0 (seccion 1.4): navigator.locks,
+    relectura, margen de 60 s, misma forma {access_token, refresh_token, expira, email},
+    guarda solo si el refresh_token guardado es el usado y es el mismo usuario; ante 400, 401
+    o 403 no borra ni escribe nada y manda a Ventas; ante 5xx o sin red conserva todo y avisa.
+  - Lista cerrada de rutas: solo POST /auth/v1/token?grant_type=refresh_token (renovacion) y
+    POST /rest/v1/rpc/pl_*. Cualquier otra se corta sin salir a la red.
+  - Rol por pl_leer_yo(): entran admin, coordinador y pedidos; los demas ven Sin acceso.
+  - En localStorage escribe solo sdim_sesion, y solo al renovar con exito. No guarda datos de
+    negocio en localStorage, IndexedDB ni Cache. Textos de la base siempre con textContent.
+  - Sin conexion solo queda el cascaron (F2-14a).
+  Regla de uso: una sola pestana de la app por dispositivo.
+  Encargo P2 (2026-11-22): Configuracion (sql/planificacion/02-configuracion.sql).
+  - Al cargar solo se leen pl_leer_yo y pl_leer_clientes; la configuracion se lee al abrir su
+    seccion, con funciones pl_leer_* (la lista cerrada de rutas no cambia).
+  - Admin y coordinador: Configuracion con tipos de visita, resultados, horario y dias no
+    laborables por persona (y comunes de todo el equipo, con fuente), radio (sin valor de
+    fabrica, con fuente y motivo) y validar la ficha de un cliente (la ubicacion y la
+    especialidad de DICOSA son solo propuesta hasta validarlas, F2-9a). Escriben solo por
+    funciones pl_* de la base; la base comprueba el rol y deja el historial.
+  - Pedidos: Como se trabaja, solo lectura (lo suyo y lo comun); nunca llama a una escritura.
+  - Dia 1 = lunes ... 7 = domingo (ISO); horas en hora de Honduras (America/Tegucigalpa).
+  - Sin conexion no se guarda nada (ni cola ni copia); lo escrito queda en pantalla.
+  Encargo P3 (2026-11-23): plan semanal y visitas (sql/planificacion/03-plan-visitas.sql).
+  - Lista cerrada de rutas: ahora una lista EXPLICITA de funciones (FUNCIONES), no cualquier pl_*.
+  - Pedidos: Mi semana (semana de lunes a domingo, hora de Honduras, F2-6a): crear el plan,
+    agregar, mover o cancelar visitas de sus clientes (F2-22a) y enviar. No se planifica fuera
+    de la semana, antes de hoy (F2-11a, detalle A) ni en un dia no laborable propio o comun
+    (F2-15a). Un plan enviado no se edita. En un plan aprobado, la visita cambiada vuelve sola
+    a aprobacion (F2-7a). Cliente sin ficha validada: fuera de zona pendiente (F2-10a).
+  - Coordinador: Planes por aprobar (aprobar o devolver con motivo, visitas pendientes de planes
+    aprobados, fuera de zona y alertas de reasignacion F2-23a con Reasignar). Admin: lo mismo en
+    solo lectura, sin botones (F2-8a). La base vuelve a comprobar todo y deja el historial.
+  - Se lee al abrir cada seccion; al cargar la pagina siguen solo las dos lecturas de P1.
+  Encargo P4 (2026-11-23): aviso de uso de ubicacion (sql/planificacion/04-aviso.sql).
+  - Coordinador: publica el aviso (texto y plazo de conservacion en dias, entero de 1 a 3650,
+    obligatorios y sin valor de fabrica; el formulario se precarga con el vigente). No se
+    edita: cada cambio es una version nueva, que deja a todos sin aceptacion hasta aceptarla.
+  - Pedidos: lee el vigente, lo acepta o lo retira (motivo opcional), solo para si, y ve su
+    estado. Admin y coordinador ven el estado por generador; el admin no publica.
+  - P4 no toma ni guarda ninguna ubicacion. pl_aceptacion_vigente (para P5) no esta en la
+    lista cerrada: la pagina no la usa.
+  Encargo P5 (2026-11-23): Llegue y Sali con GPS (sql/planificacion/05-marcas.sql).
+  - Pedidos, en Mi semana: Llegue en una visita propia, planificada y de hoy (hora de Honduras,
+    F2-11a); Sali en una visita en sitio, el dia planificado o el siguiente, con resultado y
+    proxima accion si el resultado la pide. Antes de pedir la ubicacion se pregunta a la base
+    (pl_puedo_marcar): si no se puede marcar (por ejemplo, sin radio), o si no hay aceptacion
+    vigente del aviso, NO se pide la ubicacion (sin aceptacion la marca se guarda sin ubicacion).
+  - La ubicacion se pide una sola vez por toque, con alta precision, sin posicion guardada y con
+    tiempo limite; nunca seguimiento continuo. Permiso negado, tiempo agotado o error: no se
+    guarda nada y se avisa. La posicion va directa a la base y no se guarda en el navegador; sin
+    conexion no hay cola. Cada marca muestra en zona, fuera de zona, sin ubicacion y los motivos
+    de revision; las marcas se leen solo si hay visitas en sitio o realizadas.
+  - Admin y coordinador: Marcas (solo lectura, sin mapa ni coordenadas), con filtros fuera de
+    zona, sin ubicacion y para revision. La revision es P6.
+  - pl_aceptacion_vigente y pl_marcas_purgar siguen fuera de la lista cerrada.
+  Encargo P6 (2026-11-24): revision del Coordinador (sql/planificacion/06-revision.sql).
+  - Revision (coordinador; el admin la ve en solo lectura, F2-8a): marcas de la semana con
+    motivos de revision, salvo las de cierre de coordinacion (Aprobar o Rechazar con nota de 8 a
+    120 caracteres; una sola decision por marca, que no se cambia) y visitas en sitio de hace dos
+    dias o mas, que ya no se cierran con Sali (Cerrar con nota). Sin ubicacion ni coordenadas.
+  - Planes por aprobar: Fuera de zona por aprobar incluye las visitas en sitio y realizadas.
+  - Marcas de P5 sigue igual (solo lectura). Mi semana no muestra la revision.
+  Encargo P7 (2026-11-24): CYP, metodos, factores y metodo por producto (sql/planificacion/07-cyp.sql).
+  - Seccion CYP (admin y coordinador escriben, como la configuracion de P2; los demas roles no la
+    ven), rotulada "CYP estimado de la demanda generada - uso interno". Va aparte de
+    Configuracion: F2P-11 fija las lecturas exactas de Configuracion.
+  - Registra metodos, factores (tal como los expresa la fuente, con su fuente y su anio; quedan
+    validados al guardar) y el metodo de cada producto (o que no genera CYP, con su fuente).
+    NO calcula ningun CYP (F2-19a: el indicador es de la 2b) ni muestra skus.datos.dicosa.cyp.
+  - Sin valores de fabrica: los formularios nacen vacios. El metodo y el anio de un factor y el
+    codigo de un producto no se editan. Sin conexion no se guarda nada; un 409 vuelve a leer.
+  Encargo P8 (2026-11-25): instalable como PWA (decisiones P2a y F2-14a).
+  - Manifest propio (planificacion-manifest.json, enlazado solo desde aqui) e iconos propios
+    de 192 y 512 (planificacion-icono-*.png, de herramientas/01_iconos_planificacion.py).
+  - Service worker sw-planificacion.js con alcance ./planificacion.html: index.html no pasa
+    por el. La pagina no escribe en Cache; el service worker guarda solo el cascaron (este
+    archivo, el manifest y los iconos), nunca respuestas de la base ni de otro origen.
+  - Sin conexion abre el cascaron y dice Sin conexion; no muestra datos ni guarda nada.
+  - La lista cerrada de rutas no cambia (el service worker no pide nada a la base).
+  - La linea Version de la app es la VERSION del service worker: se suben juntas.
+  Encargo AV (2026-11-25, decisiones AV-1a y AV-2a; sql/planificacion/05-marcas.sql v2).
+  - Fuera de horario, sin horario o en dia no laborable (hora de Honduras) la base contesta
+    con_ubicacion false y el motivo en horario: la pagina NO lee el GPS, guarda la marca sin
+    ubicacion y lo dice claro al generador. La ubicacion sigue solo en el clic de Llegue o Sali.
+  - Sin distancia (la purga la vacia) Mi semana, Marcas y Revision muestran "—" en lugar de los
+    metros; "sin ubicacion" y "cliente sin ubicacion validada" siguen igual. FUNCIONES no cambia.
+  Encargo P9-OBS (2026-11-29, decisiones OBS-1a, OBS-2a y OBS-5a; sin SQL ni cambio de contrato).
+  - Toda lectura pl_leer_* va por tramos de 1000 filas hasta un tramo corto (OBS-1-fix a: Supabase
+    ignora Range en el POST a rpc): el primero con la ruta exacta, los siguientes con
+    ?limit=1000&offset=N. La lista cerrada solo acepta esa consulta y solo para pl_leer_*;
+    FUNCIONES no cambia. El Max rows de la API debe ser 1000 o mas.
+  - Buscar (nombre o zona, en pantalla) en Mi semana, la lista de clientes, Fichas y Tipos.
+  - El generador ve "queda para revision de coordinacion"; admin y coordinador, el motivo.
+  - Tus clientes (generador) o Clientes del equipo; inactivos aparte; una seccion a la vez.
+  Encargo P9-REV (2026-11-30, recorrido de revision; sin SQL ni cambio de contrato).
+  - REV-1: el motivo de un horario es el motivo del CAMBIO y vive en el historial (pl_horarios no
+    tiene motivo). El campo dice "Motivo del cambio (opcional)" y sigue vacio; cada tramo tiene
+    Historial, que lee pl_leer_historial solo al tocarlo.
+  - REV-2: despues de Guardar, el buscador de Fichas y el de Tipos conservan lo buscado (hasta
+    cerrar Configuracion) y la ficha recien guardada vuelve a la vista.
+  - REV-3: el aviso de tiempo agotado de la ubicacion pide permitirla y volver a tocar el boton.
+  - REV-4: Marcas lee tambien pl_leer_revisiones y muestra Aprobada o Rechazada con fecha y nota,
+    o Pendiente de revision (salvo la salida de cierre de coordinacion).
+-->
+<header>
+  <h1>Planificación</h1>
+  <a id="volver" href="index.html">Volver a Ventas</a>
+</header>
+<main>
+  <section class="tarjeta">
+    <p id="estado" role="status">Cargando…</p>
+    <p id="quien" hidden>Correo: <strong id="correo"></strong> · Rol: <strong id="rol"></strong></p>
+    <p class="s">Mientras estás en Planificación, Ventas no sincroniza; lo pendiente de Ventas sube cuando vuelves a abrirla.</p>
+    <button id="actualizar" type="button">Actualizar</button>
+    <button id="config" type="button" hidden></button>
+    <button id="semana" type="button" hidden>Mi semana</button>
+    <button id="aprobar" type="button" hidden>Planes por aprobar</button>
+    <button id="aviso" type="button" hidden>Aviso de ubicación</button>
+    <button id="marcas" type="button" hidden>Marcas</button>
+    <button id="revision" type="button" hidden>Revisión</button>
+    <button id="cyp" type="button" hidden>CYP</button>
+  </section>
+  <section id="cypCaja" class="tarjeta" hidden></section>
+  <section id="revisionCaja" class="tarjeta" hidden></section>
+  <section id="marcasCaja" class="tarjeta" hidden></section>
+  <section id="avisoCaja" class="tarjeta" hidden></section>
+  <section id="semanaCaja" class="tarjeta" hidden></section>
+  <section id="aprobarCaja" class="tarjeta" hidden></section>
+  <section id="configCaja" class="tarjeta" hidden></section>
+  <section id="sinAcceso" class="tarjeta" hidden>
+    <p>Tu usuario no tiene acceso a Planificación. Si crees que es un error, avisa a coordinación.</p>
+  </section>
+  <section id="agendaCaja" class="tarjeta" hidden>
+    <h2><span id="agendaTitulo">Tus clientes</span> (<span id="cuantos">0</span>)</h2>
+    <p class="s">Solo lectura. Las visitas se planifican en Mi semana.</p>
+    <p id="agendaMuestra" class="s"></p>
+    <ul id="agenda"></ul>
+  </section>
+  <p id="version" class="s">Versión de la app: p9rev</p>
+</main>
+<script>
+"use strict";
+(function(){
+  const CFG = "sdim_nube", SES = "sdim_sesion";
+  const MARGEN = 60000;            // el mismo de index.html (nubeToken)
+  const ESPERA_RED = 20000;        // tope de una peticion: el candado no queda tomado para siempre
+  const CANDADO = "sdim_sesion_renovar";
+  const VENTAS = new URL("index.html", location.href).href;
+  const ROLES = ["admin", "coordinador", "pedidos"];
+  // Lista cerrada de rutas hacia la base.
+  const RUTA_RENOVAR = "/auth/v1/token?grant_type=refresh_token";
+  // P3: lista EXPLICITA de funciones de la base (P1, P2 y P3); ninguna otra sale.
+  const RPC_RUTA = "/rest/v1/rpc/";
+  const FUNCIONES = new Set([
+    "pl_leer_yo", "pl_leer_clientes", "pl_leer_pedidos", "pl_leer_skus",
+    "pl_leer_tipos", "pl_leer_resultados", "pl_leer_generadores", "pl_leer_horarios", "pl_leer_no_laborables",
+    "pl_leer_parametros", "pl_leer_fichas", "pl_leer_historial",
+    "pl_tipo_guardar", "pl_resultado_guardar", "pl_horario_guardar", "pl_no_laborable_guardar",
+    "pl_parametros_registrar", "pl_ficha_validar",
+    "pl_leer_planes", "pl_leer_visitas", "pl_leer_alertas_reasignacion",
+    "pl_plan_crear", "pl_visita_guardar", "pl_visita_cancelar", "pl_plan_enviar",
+    "pl_plan_decidir", "pl_visita_decidir", "pl_visita_fuera_zona_aprobar", "pl_visita_reasignar",
+    "pl_leer_aviso_vigente", "pl_leer_aceptaciones", "pl_aviso_publicar", "pl_aviso_aceptar", "pl_aviso_retirar",
+    "pl_puedo_marcar", "pl_visita_marcar", "pl_leer_marcas",
+    "pl_leer_revisiones", "pl_marca_revisar", "pl_visita_cerrar_en_sitio",
+    "pl_leer_metodos", "pl_leer_cyp_factores", "pl_leer_producto_metodo",
+    "pl_metodo_guardar", "pl_factor_guardar", "pl_producto_metodo_guardar"]);
+  // OBS-1-fix a (2026-11-29): la ruta exacta /rest/v1/rpc/<fn> y, como unica excepcion y solo para
+  // una pl_leer_*, ?limit=1000&offset=<entero no negativo sin ceros a la izquierda>, en ese orden.
+  const CONSULTA_TRAMO = /^\?limit=1000&offset=(0|[1-9][0-9]*)$/;
+  const RUTA_DATOS = {test: r => {
+    if(typeof r !== "string" || !r.startsWith(RPC_RUTA)) return false;
+    const resto = r.slice(RPC_RUTA.length), q = resto.indexOf("?");
+    const fn = q < 0 ? resto : resto.slice(0, q), consulta = q < 0 ? "" : resto.slice(q);
+    return FUNCIONES.has(fn) && (consulta === "" || (fn.startsWith("pl_leer_") && CONSULTA_TRAMO.test(consulta)));
+  }};
+  const $ = id => document.getElementById(id);
+
+  let enCurso = null;              // renovacion pendiente de esta pagina (Volver la espera)
+  let saliendo = false;            // ya se va a Ventas: nada mas se pide ni se escribe
+  let vuelta = 0;                  // cada carga nueva invalida a la anterior
+  let enPantalla = null;           // usuario de la sesion con que se pinto la pantalla
+  // P2: Configuracion. Todo vive solo en memoria de esta pagina, nunca en el navegador.
+  const TODO = ["admin", "coordinador"];
+  let rolActual = null;            // rol con que se pinto la pantalla
+  let ultimosClientes = [];        // clientes de pl_leer_clientes, para las fichas
+  let cfgVuelta = 0;               // cada lectura de la configuracion invalida a la anterior
+  let cfgDatos = null;             // lo ultimo leido de la configuracion
+  let selPersona = "";             // persona elegida en Horario
+  let selNoLab = "";               // de quien se ven los no laborables ("" = todo el equipo)
+  let busCfg = {};                 // P9-REV (REV-2): lo buscado en Fichas y Tipos, por id del buscador
+
+  function leer(clave){
+    try{ return JSON.parse(localStorage.getItem(clave) || "null"); }catch(e){ return null; }
+  }
+  function conexion(){
+    const c = leer(CFG);
+    return c && c.url && c.key ? {url: String(c.url).replace(/\/+$/, ""), key: c.key} : null;
+  }
+  function sesion(){
+    const s = leer(SES);
+    return s && s.access_token && s.refresh_token ? s : null;
+  }
+  const vigente = s => !!(s.expira && Date.now() < s.expira - MARGEN);
+  function error(tipo, texto){ const e = new Error(texto); e.tipo = tipo; return e; }
+
+  function irVentas(){
+    saliendo = true;
+    location.replace(VENTAS);
+  }
+
+  // Unica salida a la red. base: la direccion leida por quien llama.
+  function permitida(metodo, ruta){
+    return metodo === "POST" && typeof ruta === "string" && (ruta === RUTA_RENOVAR || RUTA_DATOS.test(ruta));
+  }
+  async function red(metodo, ruta, base, opciones){
+    if(!permitida(metodo, ruta)) throw error("ruta", "Ruta no permitida en Planificación: no se pidió nada.");
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), ESPERA_RED);
+    try{
+      return await fetch(base + ruta, Object.assign({}, opciones, {method: metodo, signal: ctl.signal,
+        credentials: "omit", cache: "no-store", redirect: "error"}));
+    }finally{ clearTimeout(t); }
+  }
+
+  // Renovacion protegida (seccion 1.4, ensayada en P0). visto: la sesion que vio quien pide.
+  // Devuelve la sesion vigente del mismo usuario o lanza un error con tipo.
+  function renovarProtegido(visto){
+    if(!(navigator.locks && navigator.locks.request))
+      return Promise.reject(error("sin_candado",
+        "Este navegador no puede renovar aquí sin riesgo. Vuelve a Ventas para renovar la sesión."));
+    const p = navigator.locks.request(CANDADO, async () => {
+      if(saliendo) throw error("saliendo", "");
+      // Se relee justo antes: otra pagina pudo renovar o desconectar mientras se esperaba.
+      const c = conexion(), s = sesion();
+      if(!c || !s) throw error("sin_sesion", "");
+      if(s.email !== visto.email) throw error("cambio", "");
+      if(vigente(s)) return s;                          // ya la renovo otro, o no hacia falta
+      const usado = s.refresh_token;
+      let r;
+      try{
+        r = await red("POST", RUTA_RENOVAR, c.url, {
+          headers: {"apikey": c.key, "Content-Type": "application/json"},
+          body: JSON.stringify({refresh_token: usado})});
+      }catch(e){
+        if(e.tipo) throw e;
+        throw error("red", "Sin conexión con la base: la sesión se conserva. Intenta de nuevo.");
+      }
+      // 400, 401 o 403: no se borra ni se escribe nada. Ventas decide con su propia regla.
+      if(r.status === 400 || r.status === 401 || r.status === 403){
+        irVentas();
+        throw error("saliendo", "");
+      }
+      const falla = error("base", "La base no respondió bien (" + r.status + "): la sesión se conserva.");
+      if(!r.ok) throw falla;
+      let j = null;
+      try{ j = await r.json(); }catch(e){}
+      if(!j || !j.access_token || !j.refresh_token) throw falla;
+      // Solo se guarda si lo guardado sigue siendo lo que se uso, con la misma conexion.
+      const ahora = sesion(), c2 = conexion();
+      if(!ahora || !c2 || c2.url !== c.url) throw error("sin_sesion", "");
+      if(ahora.email !== s.email) throw error("cambio", "");
+      if(ahora.refresh_token !== usado) return ahora;
+      const nueva = {access_token: j.access_token, refresh_token: j.refresh_token,
+                     expira: Date.now() + (j.expires_in || 3600) * 1000, email: s.email};
+      try{ localStorage.setItem(SES, JSON.stringify(nueva)); }
+      catch(e){ throw error("guardar", "No se pudo guardar la sesión renovada en este navegador."); }
+      return nueva;
+    });
+    enCurso = p;
+    const limpiar = () => { if(enCurso === p) enCurso = null; };
+    p.then(limpiar, limpiar);
+    return p;
+  }
+
+  async function token(email){
+    const s = sesion();
+    if(!s || !conexion()) throw error("sin_sesion", "");
+    if(s.email !== email) throw error("cambio", "");
+    if(vigente(s)) return s.access_token;
+    return (await renovarProtegido(s)).access_token;
+  }
+
+  // Lectura propia: solo POST /rest/v1/rpc/pl_*, con el token de la sesion de email.
+  async function datos(metodo, ruta, cuerpo, email){
+    if(saliendo) throw error("saliendo", "");
+    if(!(metodo === "POST" && typeof ruta === "string" && RUTA_DATOS.test(ruta)))
+      throw error("ruta", "Ruta no permitida en Planificación: no se pidió nada.");
+    const tk = await token(email);
+    const c = conexion();
+    if(!c) throw error("sin_sesion", "");
+    let r;
+    try{
+      r = await red(metodo, ruta, c.url, {body: JSON.stringify(cuerpo || {}),
+        headers: {"apikey": c.key, "Authorization": "Bearer " + tk, "Content-Type": "application/json"}});
+    }catch(e){
+      if(e.tipo) throw e;
+      throw error("red", "Sin conexión con la base: no se muestran datos. Intenta de nuevo con conexión.");
+    }
+    if(!r.ok){
+      // P2: el mensaje de la base (por ejemplo, la regla que no se cumple) se guarda aparte.
+      let j = null;
+      try{ j = await r.json(); }catch(e){}
+      const e = error("base", "La base respondió " + r.status + ": no se muestran datos.");
+      e.status = r.status;
+      e.detalle = j && typeof j.message === "string" ? j.message : "";
+      throw e;
+    }
+    return r.json();
+  }
+  // P9-OBS (OBS-1a con OBS-1-fix a): toda lectura pl_leer_* se lee por tramos de TRAMO filas hasta
+  // un tramo corto. El primero va con la ruta exacta (la API corta en su Max rows, que debe ser
+  // TRAMO o mas); los siguientes, con ?limit=TRAMO&offset=N. Supabase ignora Range en el POST a rpc.
+  // Si el primero trae mas de TRAMO (Max rows mayor), ya llego todo. Si la base repite el tramo
+  // anterior (no respeta limit ni offset) se avisa y no se sigue pidiendo.
+  const TRAMO = 1000;
+  async function leerTodo(fn, args, email){
+    const filas = [];
+    let previo = null;
+    for(let desde = 0; ; desde += TRAMO){
+      const ruta = RPC_RUTA + fn + (desde === 0 ? "" : "?limit=" + TRAMO + "&offset=" + desde);
+      const t = await datos("POST", ruta, args, email);
+      if(!Array.isArray(t)) return desde === 0 ? t : filas;
+      if(desde === 0 && t.length > TRAMO) return t;
+      const primero = t.length ? JSON.stringify(t[0]) : null;
+      if(desde > 0 && primero !== null && primero === previo)
+        throw error("base", "La base no respetó la lectura por tramos: no se muestran datos.");
+      previo = primero;
+      for(const f of t) filas.push(f);
+      if(t.length < TRAMO) return filas;
+    }
+  }
+  const rpc = (fn, args, email) => fn.startsWith("pl_leer_") ? leerTodo(fn, args, email)
+    : datos("POST", "/rest/v1/rpc/" + fn, args, email);
+
+  // Para las pruebas y la consola: pasa por la misma lista cerrada, con la sesion de ahora.
+  Object.defineProperty(window, "PLAN", {value: Object.freeze({
+    pedir(metodo, ruta, cuerpo){
+      const s = sesion();
+      if(!s) return Promise.reject(error("sin_sesion", ""));
+      return datos(metodo, ruta, cuerpo, s.email);
+    }
+  })});
+
+  const texto = v => v === null || v === undefined ? "" : String(v);
+  function estado(t){ $("estado").textContent = t; }
+  function limpiarPantalla(){
+    $("correo").textContent = "";
+    $("rol").textContent = "";
+    $("agenda").replaceChildren();
+    $("cuantos").textContent = "0";
+    $("agendaMuestra").textContent = "";
+    if($("agendaBuscar")) $("agendaBuscar").value = "";
+    $("quien").hidden = true;
+    $("agendaCaja").hidden = true;
+    $("sinAcceso").hidden = true;
+    cerrarConfig();
+    cerrarSemana();
+    cerrarAprobar();
+    cerrarAviso();
+    cerrarMarcas();
+    cerrarRevision();
+    cerrarCyp();
+    $("aviso").hidden = true;
+    $("marcas").hidden = true;
+    $("revision").hidden = true;
+    $("cyp").hidden = true;
+    $("config").hidden = true;
+    $("config").textContent = "";
+    $("semana").hidden = true;
+    $("aprobar").hidden = true;
+    rolActual = null;
+    ultimosClientes = [];
+  }
+  // P9-OBS: una seccion a la vez. Al abrir una se cierran las demas (y su lectura en curso);
+  // la lista de clientes no es una seccion y queda siempre visible.
+  function cerrarOtras(id){
+    const cierres = {configCaja: cerrarConfig, semanaCaja: cerrarSemana, aprobarCaja: cerrarAprobar, avisoCaja: cerrarAviso,
+      marcasCaja: cerrarMarcas, revisionCaja: cerrarRevision, cypCaja: cerrarCyp};
+    for(const [caja, cerrar] of Object.entries(cierres)) if(caja !== id && !$(caja).hidden) cerrar();
+  }
+  function sinAcceso(){
+    limpiarPantalla();
+    $("sinAcceso").hidden = false;
+    estado("Sin acceso a Planificación");
+  }
+  function pintar(yo, clientes){
+    limpiarPantalla();
+    $("correo").textContent = texto(yo.correo);
+    $("rol").textContent = texto(yo.rol);
+    $("quien").hidden = false;
+    const lista = (Array.isArray(clientes) ? clientes : []).slice()
+      .sort((a, b) => texto(a && a.nombre).localeCompare(texto(b && b.nombre), "es"));
+    for(const c of lista){
+      const li = document.createElement("li");
+      li.dataset.buscar = claveCliente(c);
+      const n = document.createElement("span");
+      n.className = "nombre";
+      n.textContent = texto(c && c.nombre) || "(sin nombre)";
+      const d = document.createElement("span");
+      d.className = "donde";
+      d.textContent = [texto(c && (c.zona || c.dicosa_zona)), texto(c && c.dicosa_municipio)].filter(Boolean).join(" · ");
+      li.append(n, d);
+      $("agenda").append(li);
+    }
+    // P9-OBS: el total real (todas las filas leidas por tramos) y, para admin y coordinador,
+    // Clientes del equipo; Buscar filtra en pantalla por nombre o zona.
+    $("cuantos").textContent = String(lista.length);
+    $("agendaTitulo").textContent = yo.rol === "pedidos" ? "Tus clientes" : "Clientes del equipo";
+    if(!$("agendaBuscar")) $("agenda").before(campoBuscar("agendaBuscar", "Buscar cliente", q => {
+      const lis = Array.from($("agenda").children);
+      let n = 0;
+      for(const li of lis){ li.hidden = !coincide(li.dataset.buscar, q); if(!li.hidden) n++; }
+      $("agendaMuestra").textContent = q ? "Mostrando " + n + " de " + lis.length : "";
+    }));
+    $("agendaCaja").hidden = false;
+    rolActual = yo.rol;
+    ultimosClientes = lista;
+    $("config").textContent = TODO.includes(yo.rol) ? "Configuración" : "Cómo se trabaja";
+    $("config").hidden = false;
+    $("semana").hidden = yo.rol !== "pedidos";        // solo el generador planifica
+    $("aprobar").hidden = !TODO.includes(yo.rol);     // admin lo ve en solo lectura
+    $("aviso").hidden = false;                         // los tres roles; cada uno ve lo suyo
+    $("marcas").hidden = !TODO.includes(yo.rol);      // P5: admin y coordinador, solo lectura
+    $("revision").hidden = !TODO.includes(yo.rol);    // P6: decide el coordinador; admin solo lee
+    $("cyp").hidden = !TODO.includes(yo.rol);         // P7: admin y coordinador escriben (plan 4.12)
+  }
+
+  async function cargar(){
+    if(saliendo) return;
+    const mia = ++vuelta;
+    const s = sesion();
+    if(!s || !conexion()){ irVentas(); return; }
+    const email = s.email;
+    enPantalla = email;
+    estado("Cargando…");
+    try{
+      const yo = await rpc("pl_leer_yo", {}, email);
+      if(mia !== vuelta) return;
+      const fila = Array.isArray(yo) && yo.length === 1 && yo[0] ? yo[0] : null;
+      if(!fila || !ROLES.includes(fila.rol)){ sinAcceso(); return; }
+      const clientes = await rpc("pl_leer_clientes", {}, email);
+      if(mia !== vuelta) return;
+      const ahora = sesion();
+      if(!ahora || ahora.email !== email){ cargar(); return; }
+      pintar(fila, clientes);
+      estado("Listo");
+    }catch(e){ if(mia === vuelta) fallo(e); }
+  }
+
+  function fallo(e){
+    if(e.tipo === "saliendo") return;
+    if(e.tipo === "sin_sesion"){ limpiarPantalla(); irVentas(); return; }
+    if(e.tipo === "cambio"){ limpiarPantalla(); cargar(); return; }
+    limpiarPantalla();             // sin conexion o con error: solo el cascaron, sin datos
+    estado(e.message || "No se pudo leer la base.");
+  }
+
+  // ------------------------------------------------ P2: Configuracion --
+  // Admin y coordinador la cambian; pedidos solo la ve. Se lee al abrirla y despues de
+  // cada cambio guardado. Si algo falla al guardar, lo escrito queda en pantalla.
+  const SIN_RED_GUARDAR = "Sin conexión con la base: no se guardó nada. Intenta de nuevo con conexión.";
+  const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+  const diaTexto = n => (n >= 1 && n <= 7) ? n + " · " + DIAS[n - 1] : texto(n);
+  const hora = v => texto(v).slice(0, 5);
+  const bajo = v => texto(v).toLowerCase();
+  const hay = v => v !== null && v !== undefined && texto(v).trim() !== "";
+  const diaHonduras = v => {
+    try{ return new Intl.DateTimeFormat("en-CA", {timeZone: "America/Tegucigalpa"}).format(new Date(v)); }
+    catch(e){ return texto(v); }
+  };
+
+  // Crea un elemento; los textos van siempre como texto.
+  function el(tag, props, ...hijos){
+    const e = document.createElement(tag);
+    for(const [k, v] of Object.entries(props || {})){
+      if(k === "text") e.textContent = v;
+      else if(k === "class") e.className = v;
+      else if(k === "data") for(const [dk, dv] of Object.entries(v)) e.dataset[dk] = dv;
+      else if(k === "aria") e.setAttribute("aria-label", v);
+      else e[k] = v;
+    }
+    for(const h of hijos) if(h !== null && h !== undefined) e.append(h);
+    return e;
+  }
+  const campo = (clase, tipo, valor, aria, extra) =>
+    el("input", Object.assign({type: tipo, class: clase, value: valor === null || valor === undefined ? "" : String(valor), aria}, extra || {}));
+  const casilla = (clase, marcada, aria) => el("input", {type: "checkbox", class: clase, checked: !!marcada, aria});
+  const etiqueta = (t, control) => el("label", {}, t + " ", control);
+
+  // P9-OBS (OBS-2a): Buscar filtra en pantalla, sin mayusculas ni tildes; no lee la base.
+  const normalizar = v => texto(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  const claveCliente = c => normalizar([texto(c && c.nombre), texto(c && (c.zona || c.dicosa_zona))].join(" "));
+  const coincide = (clave, q) => !q || texto(clave).includes(q);
+  function campoBuscar(id, aria, alCambiar, ayuda){
+    const b = el("input", {type: "search", id, class: "buscar", aria, placeholder: ayuda || "Buscar por nombre o zona", autocomplete: "off"});
+    b.addEventListener("input", () => alCambiar(normalizar(b.value)));
+    return b;
+  }
+  // Filtra las filas de una lista que llevan data-buscar; las demas (agregar) no se tocan.
+  const filtrarFilas = (raiz, q) => { for(const li of raiz.querySelectorAll("li[data-buscar]")) li.hidden = !coincide(li.dataset.buscar, q); };
+  // P9-REV (REV-2): buscador de Configuracion que recuerda lo escrito al repintar despues de
+  // Guardar. raiz: donde estan las filas; volverAFiltrar se llama cuando las filas ya estan.
+  function buscarCfg(id, aria, raiz, ayuda){
+    const b = campoBuscar(id, aria, q => { busCfg[id] = b.value; filtrarFilas(raiz, q); }, ayuda);
+    b.value = busCfg[id] || "";
+    return b;
+  }
+  const volverAFiltrar = (raiz, id) => { if(busCfg[id]) filtrarFilas(raiz, normalizar(busCfg[id])); };
+
+  const estadoP = el("p", {id: "cfgEstado", role: "status"});
+  const tituloCfg = el("h2");
+  function estadoCfg(t){ estadoP.textContent = t; }
+
+  function cerrarConfig(){
+    cfgVuelta++;
+    cfgDatos = null;
+    estadoP.textContent = "";
+    $("configCaja").replaceChildren();
+    $("configCaja").hidden = true;
+  }
+
+  async function abrirConfig(){
+    if(saliendo || !rolActual) return;
+    if(!$("configCaja").hidden){ cerrarConfig(); return; }
+    cerrarOtras("configCaja");
+    selPersona = "";
+    selNoLab = "";
+    busCfg = {};
+    tituloCfg.textContent = TODO.includes(rolActual) ? "Configuración" : "Cómo se trabaja";
+    $("configCaja").replaceChildren(tituloCfg, estadoP);
+    $("configCaja").hidden = false;
+    await recargarConfig("Al día");
+  }
+
+  async function recargarConfig(mensaje){
+    const mia = ++cfgVuelta;
+    const email = enPantalla, todo = TODO.includes(rolActual);
+    estadoCfg("Cargando…");
+    try{
+      const d = {};
+      d.tipos = await rpc("pl_leer_tipos", {}, email);
+      d.resultados = await rpc("pl_leer_resultados", {}, email);
+      d.generadores = todo ? await rpc("pl_leer_generadores", {}, email) : [];
+      d.horarios = await rpc("pl_leer_horarios", {}, email);
+      d.nolab = await rpc("pl_leer_no_laborables", {}, email);
+      d.parametros = await rpc("pl_leer_parametros", {}, email);
+      d.fichas = await rpc("pl_leer_fichas", {}, email);
+      if(mia !== cfgVuelta) return;
+      for(const k of Object.keys(d)) if(!Array.isArray(d[k])) d[k] = [];
+      cfgDatos = d;
+      pintarConfig(todo);
+      estadoCfg(mensaje);
+    }catch(e){
+      if(mia !== cfgVuelta) return;
+      if(e.tipo === "saliendo") return;
+      if(e.tipo === "sin_sesion"){ limpiarPantalla(); irVentas(); return; }
+      if(e.tipo === "cambio"){ limpiarPantalla(); cargar(); return; }
+      estadoCfg(e.message || "No se pudo leer la configuración.");
+    }
+  }
+
+  // Unica forma de escribir: una funcion pl_* de la base. Lo comprueba y lo anota la base.
+  // despues (opcional, P9-REV): se llama cuando la base acepto y la configuracion ya se volvio a pintar.
+  async function guardar(fn, args, boton, despues){
+    if(saliendo || !TODO.includes(rolActual)) return;
+    const email = enPantalla;
+    if(boton) boton.disabled = true;
+    estadoCfg("Guardando…");
+    try{
+      await rpc(fn, args, email);
+    }catch(e){
+      if(boton) boton.disabled = false;
+      if(e.tipo === "saliendo") return;
+      if(e.tipo === "sin_sesion"){ limpiarPantalla(); irVentas(); return; }
+      if(e.tipo === "cambio"){ limpiarPantalla(); cargar(); return; }
+      if(e.tipo === "red"){ estadoCfg(SIN_RED_GUARDAR); return; }
+      if(e.tipo === "base"){ estadoCfg("No se guardó: " + (e.detalle || ("la base respondió " + e.status + "."))); return; }
+      estadoCfg(e.message || "No se guardó.");
+      return;
+    }
+    await recargarConfig("Guardado.");
+    if(despues) despues();
+  }
+
+  function tarjeta(id, titulo, nota){
+    return el("div", {id}, el("h3", {text: titulo}), nota ? el("p", {class: "s nota", text: nota}) : null);
+  }
+
+  function pintarConfig(todo){
+    const d = cfgDatos;
+    $("configCaja").replaceChildren(tituloCfg, estadoP,
+      tarjetaCatalogo("cfgTipos", "Tipos de visita", d.tipos, false, "pl_tipo_guardar", todo, true),
+      tarjetaCatalogo("cfgResultados", "Resultados de visita", d.resultados, true, "pl_resultado_guardar", todo, false),
+      tarjetaHorario(d, todo), tarjetaNoLab(d, todo), tarjetaRadio(d, todo), tarjetaFichas(d, todo));
+  }
+
+  // Tipos y resultados: se agregan y se editan; desactivar en lugar de borrar.
+  // P9-OBS: los inactivos van aparte, bajo Inactivos; Tipos lleva Buscar (por nombre).
+  function tarjetaCatalogo(id, titulo, filas, conPide, fn, todo, conBuscar){
+    const t = tarjeta(id, titulo, todo ? "No se borran: se desactivan. Pedidos solo ve los activos." : null);
+    const ul = el("ul", {class: "activos"}), ulIn = el("ul", {class: "inactivos"});
+    for(const f of filas){
+      const li = todo ? filaCatalogo(f, conPide, fn)
+        : el("li", {text: texto(f.nombre) + (conPide && f.pide_proxima_accion ? " · pide próxima acción" : "")});
+      li.dataset.buscar = normalizar(f.nombre);
+      (f.activo === false ? ulIn : ul).append(li);
+    }
+    if(todo) ul.append(filaCatalogo(null, conPide, fn));
+    else if(!filas.length) t.append(el("p", {class: "s", text: "Sin registrar todavía."}));
+    if(conBuscar) t.append(buscarCfg(id + "Buscar", "Buscar en " + titulo.toLowerCase(), t, "Buscar por nombre"));
+    t.append(ul);
+    if(ulIn.childElementCount) t.append(el("h4", {text: "Inactivos"}), ulIn);
+    if(conBuscar) volverAFiltrar(t, id + "Buscar");
+    return t;
+  }
+  function filaCatalogo(f, conPide, fn){
+    const li = el("li", f ? {data: {id: texto(f.id)}} : {class: "nuevo"});
+    const nombre = campo("nombre", "text", f ? f.nombre : "", "Nombre", {maxLength: 80});
+    const orden = campo("orden", "number", f ? f.orden : "", "Orden", {step: "1"});
+    const activo = casilla("activo", f ? f.activo : true, "Activo");
+    const pide = conPide ? casilla("pide", f ? f.pide_proxima_accion : false, "Pide próxima acción") : null;
+    const b = el("button", {type: "button", class: "guardar", text: f ? "Guardar" : "Agregar"});
+    b.addEventListener("click", () => {
+      const n = nombre.value.trim();
+      if(!n){ estadoCfg("Escribe el nombre."); return; }
+      const o = Number(orden.value);
+      if(orden.value.trim() === "" || !Number.isInteger(o)){ estadoCfg("El orden es un número entero."); return; }
+      const args = {p_id: f ? f.id : null, p_nombre: n, p_orden: o, p_activo: activo.checked};
+      if(conPide) args.p_pide_proxima_accion = pide.checked;
+      guardar(fn, args, b);
+    });
+    li.append(nombre, etiqueta("Orden", orden), etiqueta("Activo", activo));
+    if(pide) li.append(etiqueta("Pide próxima acción", pide));   // append del DOM escribiria "null"
+    li.append(b);
+    return li;
+  }
+
+  function opcionesPersonas(sel, primera, d){
+    sel.append(el("option", {value: "", text: primera}));
+    for(const g of d.generadores) sel.append(el("option", {value: texto(g.correo), text: texto(g.nombre) || texto(g.correo)}));
+  }
+
+  // Horario por persona. Dia 1 = lunes ... 7 = domingo; horas en hora de Honduras.
+  function tarjetaHorario(d, todo){
+    const t = tarjeta("cfgHorario", todo ? "Horario laboral por persona" : "Tu horario laboral",
+      "Día 1 = lunes … 7 = domingo. Horas en hora de Honduras (America/Tegucigalpa).");
+    const ul = el("ul");
+    if(!todo){
+      const mias = d.horarios.slice().sort((a, b) => a.dia_semana - b.dia_semana || hora(a.hora_inicio).localeCompare(hora(b.hora_inicio)));
+      for(const h of mias)
+        ul.append(el("li", {text: diaTexto(h.dia_semana) + " · " + hora(h.hora_inicio) + " a " + hora(h.hora_fin) +
+          " · desde " + texto(h.vigente_desde) + (hay(h.vigente_hasta) ? " · hasta " + texto(h.vigente_hasta) : "")}));
+      if(!mias.length) t.append(el("p", {class: "s", text: "Sin horario registrado."}));
+      t.append(ul);
+      return t;
+    }
+    const sel = el("select", {id: "cfgPersona", aria: "Persona"});
+    opcionesPersonas(sel, "Elige la persona", d);
+    sel.value = selPersona;
+    if(sel.value !== selPersona) selPersona = "";
+    const pintarFilas = () => {
+      ul.replaceChildren();
+      if(!selPersona) return;
+      const suyas = d.horarios.filter(h => bajo(h.generador) === bajo(selPersona))
+        .sort((a, b) => a.dia_semana - b.dia_semana || hora(a.hora_inicio).localeCompare(hora(b.hora_inicio)));
+      for(const h of suyas) ul.append(filaHorario(h, selPersona));
+      ul.append(filaHorario(null, selPersona));
+    };
+    sel.addEventListener("change", () => { selPersona = sel.value; pintarFilas(); });
+    t.append(etiqueta("Persona", sel), ul);
+    pintarFilas();
+    return t;
+  }
+  function filaHorario(h, persona){
+    const li = el("li", h ? {data: {id: texto(h.id)}} : {class: "nuevo"});
+    const dia = el("select", {class: "dia", aria: "Día"});
+    for(let n = 1; n <= 7; n++) dia.append(el("option", {value: String(n), text: diaTexto(n)}));
+    dia.value = h ? String(h.dia_semana) : "1";
+    const ini = campo("inicio", "time", h ? hora(h.hora_inicio) : "", "Hora de inicio");
+    const fin = campo("fin", "time", h ? hora(h.hora_fin) : "", "Hora de fin");
+    const desde = campo("desde", "date", h ? texto(h.vigente_desde) : "", "Vale desde");
+    const hasta = campo("hasta", "date", h ? texto(h.vigente_hasta) : "", "Vale hasta");
+    // P9-REV (REV-1): el motivo es del cambio, no del tramo: va al historial y el campo nace vacio.
+    const motivo = campo("motivo", "text", "", "Motivo del cambio (opcional)", {placeholder: "Motivo del cambio (opcional)", maxLength: 200});
+    const b = el("button", {type: "button", class: "guardar", text: h ? "Guardar" : "Agregar"});
+    b.addEventListener("click", () => {
+      if(!ini.value || !fin.value){ estadoCfg("Pon la hora de inicio y la de fin."); return; }
+      if(fin.value <= ini.value){ estadoCfg("La hora de fin debe ser mayor que la de inicio."); return; }
+      if(!desde.value){ estadoCfg("Pon la fecha desde la que vale."); return; }
+      if(hasta.value && hasta.value < desde.value){ estadoCfg("La fecha hasta no puede ser antes de la fecha desde."); return; }
+      guardar("pl_horario_guardar", {p_id: h ? h.id : null, p_generador: h ? h.generador : persona,
+        p_dia_semana: Number(dia.value), p_hora_inicio: ini.value, p_hora_fin: fin.value,
+        p_vigente_desde: desde.value, p_vigente_hasta: hasta.value || null, p_motivo: motivo.value.trim() || null}, b);
+    });
+    li.append(dia, etiqueta("De", ini), etiqueta("a", fin), etiqueta("Desde", desde), etiqueta("Hasta", hasta), motivo, b);
+    if(h){
+      // Historial del tramo (con el motivo de cada cambio): se lee solo al tocarlo.
+      const lista = el("ul", {class: "hist"});
+      const bh = el("button", {type: "button", class: "historial", text: "Historial"});
+      bh.addEventListener("click", () => verHistorial("horario", h.id, lista, () => cfgVuelta, estadoCfg));
+      li.append(bh, lista);
+    }
+    return li;
+  }
+
+  // Dias no laborables: de una persona o de todo el equipo (con fuente). Se desactivan.
+  function tarjetaNoLab(d, todo){
+    const t = tarjeta("cfgNoLab", todo ? "Días no laborables" : "Tus días no laborables",
+      "Un día de todo el equipo lleva su fuente (por ejemplo, el documento del feriado). Sin detalles de salud en el motivo.");
+    const ul = el("ul");
+    if(!todo){
+      const filas = d.nolab.slice().sort((a, b) => texto(a.fecha).localeCompare(texto(b.fecha)));
+      for(const n of filas)
+        ul.append(el("li", {text: texto(n.fecha) + " · " + texto(n.motivo) +
+          (n.generador === null || n.generador === undefined ? " · Todo el equipo" + (hay(n.fuente) ? " (" + texto(n.fuente) + ")" : "") : "")}));
+      if(!filas.length) t.append(el("p", {class: "s", text: "Sin días no laborables registrados."}));
+      t.append(ul);
+      return t;
+    }
+    const sel = el("select", {id: "cfgNoLabDe", aria: "De quién"});
+    opcionesPersonas(sel, "Todo el equipo", d);
+    sel.value = selNoLab;
+    if(sel.value !== selNoLab) selNoLab = "";
+    const pintarFilas = () => {
+      ul.replaceChildren();
+      const filas = d.nolab.filter(n => selNoLab === "" ? (n.generador === null || n.generador === undefined) : bajo(n.generador) === bajo(selNoLab))
+        .sort((a, b) => texto(a.fecha).localeCompare(texto(b.fecha)));
+      for(const n of filas) ul.append(filaNoLab(n, selNoLab));
+      ul.append(filaNoLab(null, selNoLab));
+    };
+    sel.addEventListener("change", () => { selNoLab = sel.value; pintarFilas(); });
+    t.append(etiqueta("De", sel), ul);
+    pintarFilas();
+    return t;
+  }
+  function filaNoLab(n, de){
+    const li = el("li", n ? {data: {id: texto(n.id)}} : {class: "nuevo"});
+    const fecha = campo("fecha", "date", n ? texto(n.fecha) : "", "Fecha");
+    const motivo = campo("motivo", "text", n ? n.motivo : "", "Motivo", {placeholder: "Motivo", maxLength: 120});
+    const fuente = campo("fuente", "text", n ? n.fuente : "", "Fuente", {placeholder: "Fuente", maxLength: 200});
+    const activo = casilla("activo", n ? n.activo : true, "Activo");
+    const b = el("button", {type: "button", class: "guardar", text: n ? "Guardar" : "Agregar"});
+    b.addEventListener("click", () => {
+      const gen = n ? (n.generador === undefined ? null : n.generador) : (de || null);
+      if(!fecha.value){ estadoCfg("Pon la fecha."); return; }
+      if(!motivo.value.trim()){ estadoCfg("Escribe el motivo."); return; }
+      if(gen === null && !fuente.value.trim()){
+        estadoCfg("Un día de todo el equipo lleva su fuente (por ejemplo, el documento del feriado).");
+        return;
+      }
+      guardar("pl_no_laborable_guardar", {p_id: n ? n.id : null, p_generador: gen, p_fecha: fecha.value,
+        p_motivo: motivo.value.trim(), p_fuente: fuente.value.trim() || null, p_activo: activo.checked}, b);
+    });
+    li.append(fecha, motivo, fuente, etiqueta("Activo", activo), b);
+    return li;
+  }
+
+  // Radio para todo el equipo (F2-16a). Sin valor de fabrica: el campo empieza vacio.
+  function tarjetaRadio(d, todo){
+    const t = tarjeta("cfgRadio", "Radio de validación",
+      "Uno para todo el equipo. Sin valor de fábrica: lo registra coordinación con su fuente y su motivo.");
+    const p = d.parametros[0];
+    const actual = el("p", {id: "radioActual"});
+    actual.textContent = !p ? "Sin radio: no se podrá marcar llegué ni salí hasta que coordinación lo registre."
+      : "Radio vigente: " + texto(Number(p.radio_m)) + " m" +
+        (hay(p.precision_max_m) ? " · precisión máxima " + texto(Number(p.precision_max_m)) + " m" : "") +
+        " · fuente: " + texto(p.fuente) + " · registrado el " + diaHonduras(p.registrado_en);
+    t.append(actual);
+    if(!todo) return t;
+    const valor = campo("", "number", "", "Radio en metros", {id: "radioValor", step: "any", min: "0"});
+    const prec = campo("", "number", "", "Precisión máxima en metros (opcional)", {id: "radioPrecision", step: "any", min: "0"});
+    const fuente = campo("", "text", "", "Fuente", {id: "radioFuente", maxLength: 200, placeholder: "Quién decidió el valor y con qué base"});
+    const motivo = campo("", "text", "", "Motivo", {id: "radioMotivo", maxLength: 200, placeholder: "Motivo (8 caracteres o más)"});
+    const b = el("button", {type: "button", id: "radioGuardar", text: "Registrar radio"});
+    b.addEventListener("click", () => {
+      const r = Number(valor.value);
+      if(valor.value.trim() === "" || !Number.isFinite(r) || !(r > 0)){ estadoCfg("El radio es un número mayor que 0, en metros."); return; }
+      let pm = null;
+      if(prec.value.trim() !== ""){
+        pm = Number(prec.value);
+        if(!Number.isFinite(pm) || !(pm > 0)){ estadoCfg("La precisión máxima, si la pones, es un número mayor que 0."); return; }
+      }
+      if(!fuente.value.trim()){ estadoCfg("Escribe la fuente: quién decidió el valor y con qué base."); return; }
+      if(motivo.value.trim().length < 8){ estadoCfg("El motivo lleva 8 caracteres o más."); return; }
+      guardar("pl_parametros_registrar", {p_radio_m: r, p_precision_max_m: pm, p_fuente: fuente.value.trim(),
+        p_motivo: motivo.value.trim()}, b);
+    });
+    t.append(etiqueta("Radio (m)", valor), etiqueta("Precisión máxima (m)", prec), fuente, motivo, b);
+    return t;
+  }
+
+  // Fichas: la propuesta de DICOSA no vale hasta que admin o coordinacion la validan (F2-9a).
+  function tarjetaFichas(d, todo){
+    const t = tarjeta("cfgFichas", todo ? "Fichas de clientes" : "Fichas de tus clientes",
+      "La ubicación y la especialidad que vienen de DICOSA son solo una propuesta: valen cuando coordinación las valida.");
+    const ul = el("ul");
+    for(const c of ultimosClientes){
+      const f = d.fichas.find(x => texto(x.cliente_id) === texto(c.id)) || null;
+      const li = el("li", {data: {cliente: texto(c.id), buscar: claveCliente(c)}});
+      const partes = [];
+      if(hay(c.dicosa_lat) && hay(c.dicosa_lon)) partes.push(texto(c.dicosa_lat) + ", " + texto(c.dicosa_lon));
+      if(hay(c.dicosa_especialidad)) partes.push("especialidad " + texto(c.dicosa_especialidad));
+      let estado = f && hay(f.lat) ? "Ubicación validada: " + texto(f.lat) + ", " + texto(f.lon) + " (" + texto(f.ubicacion_fuente) + ")"
+        : "Sin ubicación validada: no sirve para el radio.";
+      if(f && hay(f.especialidad)) estado += " · Especialidad validada: " + texto(f.especialidad) + " (" + texto(f.especialidad_fuente) + ")";
+      li.append(el("span", {class: "nombre", text: texto(c.nombre) || "(sin nombre)"}),
+        el("span", {class: "propuesta s", text: partes.length ? "Propuesta de DICOSA, sin validar: " + partes.join(" · ") : "Sin propuesta de DICOSA."}),
+        el("span", {class: "estado", text: estado}));
+      if(todo){
+        const b = el("button", {type: "button", class: "validar", text: "Validar"});
+        b.addEventListener("click", () => {
+          const abierto = li.querySelector(".editor");
+          if(abierto){ abierto.remove(); return; }
+          li.append(editorFicha(c, f));
+        });
+        li.append(b);
+      }
+      ul.append(li);
+    }
+    if(!ultimosClientes.length) t.append(el("p", {class: "s", text: "Sin clientes."}));
+    else{
+      t.append(buscarCfg("cfgFichasBuscar", "Buscar en fichas", ul));
+      volverAFiltrar(ul, "cfgFichasBuscar");
+    }
+    t.append(ul);
+    return t;
+  }
+  function editorFicha(c, f){
+    const dePropuesta = !f;
+    const lat0 = f ? f.lat : c.dicosa_lat, lon0 = f ? f.lon : c.dicosa_lon;
+    const esp0 = f ? f.especialidad : c.dicosa_especialidad;
+    const conUbic = hay(lat0) && hay(lon0);
+    const ed = el("div", {class: "editor"});
+    const lat = campo("lat", "text", conUbic ? lat0 : "", "Latitud", {inputMode: "decimal", placeholder: "Latitud"});
+    const lon = campo("lon", "text", conUbic ? lon0 : "", "Longitud", {inputMode: "decimal", placeholder: "Longitud"});
+    const uf = campo("ubicFuente", "text", f ? f.ubicacion_fuente : (conUbic ? "Propuesta de DICOSA" : ""), "Fuente de la ubicación",
+      {placeholder: "Fuente de la ubicación", maxLength: 200});
+    const esp = campo("esp", "text", hay(esp0) ? esp0 : "", "Especialidad", {placeholder: "Especialidad", maxLength: 120});
+    const ef = campo("espFuente", "text", f ? f.especialidad_fuente : (dePropuesta && hay(esp0) ? "Propuesta de DICOSA" : ""),
+      "Fuente de la especialidad", {placeholder: "Fuente de la especialidad", maxLength: 200});
+    const motivo = campo("motivo", "text", "", "Motivo", {placeholder: "Motivo (8 caracteres o más)", maxLength: 200});
+    const b = el("button", {type: "button", class: "confirmar", text: "Guardar ficha validada"});
+    b.addEventListener("click", () => {
+      if(motivo.value.trim().length < 8){ estadoCfg("El motivo lleva 8 caracteres o más."); return; }
+      const tl = lat.value.trim(), tn = lon.value.trim();
+      if((tl === "") !== (tn === "")){ estadoCfg("La ubicación lleva latitud y longitud, las dos o ninguna."); return; }
+      let la = null, lo = null;
+      if(tl !== ""){
+        la = Number(tl); lo = Number(tn);
+        if(!Number.isFinite(la) || !Number.isFinite(lo) || la < -90 || la > 90 || lo < -180 || lo > 180){
+          estadoCfg("La latitud va de -90 a 90 y la longitud de -180 a 180.");
+          return;
+        }
+        if(!uf.value.trim()){ estadoCfg("La ubicación lleva su fuente."); return; }
+      }
+      const e = esp.value.trim();
+      if(e && !ef.value.trim()){ estadoCfg("La especialidad lleva su fuente."); return; }
+      guardar("pl_ficha_validar", {p_cliente_id: texto(c.id), p_lat: la, p_lon: lo,
+        p_ubicacion_fuente: la === null ? null : uf.value.trim(), p_especialidad: e || null,
+        p_especialidad_fuente: e ? ef.value.trim() : null, p_motivo: motivo.value.trim(),
+        p_version: f ? f.version : null}, b, () => {
+          // P9-REV (REV-2): la ficha recien guardada vuelve a la vista.
+          const fila = Array.from($("configCaja").querySelectorAll("#cfgFichas li[data-cliente]"))
+            .find(x => x.dataset.cliente === texto(c.id));
+          if(fila && !fila.hidden) fila.scrollIntoView({block: "nearest"});
+        });
+    });
+    ed.append(lat, lon, uf, esp, ef, motivo, b);
+    return ed;
+  }
+
+  // ------------------------------------- P3: Mi semana y Planes por aprobar --
+  // Todo vive solo en memoria de esta pagina. Escribe solo por funciones pl_* de la base, que
+  // vuelve a comprobar cada regla y deja el historial. Sin conexion no se guarda nada.
+  const ZONA = "America/Tegucigalpa";
+  const ESCRIBE_GENERADOR = ["pl_plan_crear", "pl_visita_guardar", "pl_visita_cancelar", "pl_plan_enviar"];
+  const ESCRIBE_COORDINADOR = ["pl_plan_decidir", "pl_visita_decidir", "pl_visita_fuera_zona_aprobar", "pl_visita_reasignar"];
+  const CONFLICTO = "Otro cambio llegó antes: se volvió a leer. Revisa y repite.";
+  const MOTIVO_CORTO = "El motivo lleva 8 caracteres o más.";
+  const SEMANAS = 4;                 // la actual y las tres siguientes
+  let semVuelta = 0, semDatos = null, semLunes = "";
+  let apVuelta = 0, apDatos = null;
+
+  const hoyHonduras = () => diaHonduras(Date.now());
+  // Dias como texto AAAA-MM-DD; la cuenta se hace en UTC para no depender de la zona del equipo.
+  const sumarDias = (dia, n) => new Date(Date.parse(dia + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+  const lunesDe = dia => sumarDias(dia, -((new Date(dia + "T00:00:00Z").getUTCDay() + 6) % 7));
+  function fechaHora(v){
+    try{
+      const p = {};
+      for(const x of new Intl.DateTimeFormat("en-CA", {timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).formatToParts(new Date(v))) p[x.type] = x.value;
+      return p.year + "-" + p.month + "-" + p.day + " " + p.hour + ":" + p.minute;
+    }catch(e){ return texto(v); }
+  }
+  const lineaHist = h => fechaHora(h.fecha) + " · " + texto(h.quien) + " · " + texto(h.accion) + " · " + texto(h.motivo);
+  const marcaZona = v => v.fuera_zona === "pendiente" ? "Fuera de zona: pendiente de aprobación"
+    : v.fuera_zona === "aprobada" ? "Fuera de zona: aprobada" : "";
+  const cuando = v => texto(v.fecha_planificada) + (hay(v.hora_planificada) ? " · " + hora(v.hora_planificada) : "");
+
+  // Errores comunes de una lectura o una escritura de P3. Devuelve true si ya se atendio.
+  function falloComun(e){
+    if(e.tipo === "saliendo") return true;
+    if(e.tipo === "sin_sesion"){ limpiarPantalla(); irVentas(); return true; }
+    if(e.tipo === "cambio"){ limpiarPantalla(); cargar(); return true; }
+    return false;
+  }
+  function mensajeEscritura(e){
+    if(e.tipo === "red") return SIN_RED_GUARDAR;
+    if(e.tipo === "base") return "No se guardó: " + (e.detalle || ("la base respondió " + e.status + "."));
+    return e.message || "No se guardó.";
+  }
+  // Editor de motivo bajo una fila: un campo y un boton de confirmar.
+  function editorMotivo(li, textoBoton, alConfirmar, estadoFn){
+    const abierto = li.querySelector(".editor");
+    if(abierto){ abierto.remove(); return; }
+    const motivo = campo("motivo", "text", "", "Motivo", {placeholder: "Motivo (8 caracteres o más)", maxLength: 200});
+    const b = el("button", {type: "button", class: "confirmar", text: textoBoton});
+    b.addEventListener("click", () => {
+      const m = motivo.value.trim();
+      if(m.length < 8){ estadoFn(MOTIVO_CORTO); return; }
+      alConfirmar(m, b);
+    });
+    li.append(el("div", {class: "editor"}, motivo, b));
+  }
+
+  // ---- Mi semana (solo pedidos).
+  const semEstadoP = el("p", {id: "semEstado", role: "status"});
+  const tituloSem = el("h2", {text: "Mi semana"});
+  function estadoSem(t){ semEstadoP.textContent = t; }
+  function cerrarSemana(){
+    semVuelta++;
+    semDatos = null;
+    semEstadoP.textContent = "";
+    $("semanaCaja").replaceChildren();
+    $("semanaCaja").hidden = true;
+  }
+  async function abrirSemana(){
+    if(saliendo || rolActual !== "pedidos") return;
+    if(!$("semanaCaja").hidden){ cerrarSemana(); return; }
+    cerrarOtras("semanaCaja");
+    semLunes = lunesDe(hoyHonduras());
+    $("semanaCaja").replaceChildren(tituloSem, semEstadoP);
+    $("semanaCaja").hidden = false;
+    await recargarSemana("Al día");
+  }
+  async function recargarSemana(mensaje){
+    const mia = ++semVuelta;
+    const email = enPantalla, hasta = sumarDias(semLunes, 6);
+    estadoSem("Cargando…");
+    try{
+      const d = {};
+      d.tipos = await rpc("pl_leer_tipos", {}, email);
+      d.nolab = await rpc("pl_leer_no_laborables", {}, email);
+      d.planes = await rpc("pl_leer_planes", {p_desde: semLunes, p_hasta: hasta}, email);
+      d.visitas = await rpc("pl_leer_visitas", {p_desde: semLunes, p_hasta: hasta}, email);
+      // P5: las marcas se leen solo si hay alguna visita en sitio o realizada.
+      d.marcas = Array.isArray(d.visitas) && d.visitas.some(v => v.estado === "en_sitio" || v.estado === "realizada")
+        ? await rpc("pl_leer_marcas", {p_desde: semLunes, p_hasta: hasta}, email) : [];
+      if(mia !== semVuelta) return;
+      for(const k of Object.keys(d)) if(!Array.isArray(d[k])) d[k] = [];
+      semDatos = d;
+      pintarSemana();
+      estadoSem(mensaje);
+    }catch(e){
+      if(mia !== semVuelta || falloComun(e)) return;
+      estadoSem(e.message || "No se pudo leer la semana.");
+    }
+  }
+  // Unica forma de escribir del generador: una funcion pl_* de la lista del generador.
+  async function guardarSemana(fn, args, boton){
+    if(saliendo || rolActual !== "pedidos" || !ESCRIBE_GENERADOR.includes(fn)) return;
+    const email = enPantalla;
+    if(boton) boton.disabled = true;
+    estadoSem("Guardando…");
+    try{
+      await rpc(fn, args, email);
+    }catch(e){
+      if(boton) boton.disabled = false;
+      if(falloComun(e)) return;
+      if(e.tipo === "base" && e.status === 409){ await recargarSemana(CONFLICTO); return; }
+      estadoSem(mensajeEscritura(e));
+      return;
+    }
+    await recargarSemana("Guardado.");
+  }
+  // Reglas de fecha que la pantalla revisa antes de enviar (la base las vuelve a revisar).
+  function problemaFecha(f){
+    const hoy = hoyHonduras(), domingo = sumarDias(semLunes, 6);
+    if(!f) return "Pon la fecha.";
+    if(f < semLunes || f > domingo) return "Esa fecha está fuera de la semana del plan.";
+    if(f < hoy) return "Esa fecha es anterior a hoy: la visita vale solo su día.";
+    const nl = semDatos.nolab.find(n => n.activo !== false && texto(n.fecha) === f &&
+      (n.generador === null || n.generador === undefined || bajo(n.generador) === bajo(enPantalla)));
+    if(nl) return "Ese día es no laborable (" + texto(nl.motivo) + "): elige otro.";
+    return "";
+  }
+  function pintarSemana(){
+    const d = semDatos, hoy = hoyHonduras(), domingo = sumarDias(semLunes, 6);
+    const sel = el("select", {id: "semSel", aria: "Semana"});
+    const primero = lunesDe(hoy);
+    for(let i = 0; i < SEMANAS; i++){
+      const l = sumarDias(primero, 7 * i);
+      sel.append(el("option", {value: l, text: l + " a " + sumarDias(l, 6)}));
+    }
+    sel.value = semLunes;
+    sel.addEventListener("change", () => { semLunes = sel.value; recargarSemana("Al día"); });
+    const plan = d.planes.find(p => texto(p.desde) === semLunes) || null;
+    const estadoPlan = el("p", {id: "semPlan"});
+    estadoPlan.textContent = !plan ? "Sin plan para esta semana."
+      : "Plan: " + texto(plan.estado) +
+        (plan.estado === "enviado" ? " · espera la decisión de coordinación" : "") +
+        (plan.estado === "devuelto" && hay(plan.motivo_decision) ? " · motivo: " + texto(plan.motivo_decision) : "");
+    const nota = el("p", {class: "s", text: "Semana de lunes a domingo, hora de Honduras. La visita vale solo su día. " +
+      "Un cliente sin ubicación validada queda fuera de zona hasta que coordinación lo apruebe."});
+    const partes = [tituloSem, semEstadoP, etiqueta("Semana", sel), nota, estadoPlan];
+    if(!plan){
+      const b = el("button", {type: "button", id: "semCrear", text: "Crear plan de la semana"});
+      b.addEventListener("click", () => guardarSemana("pl_plan_crear", {p_desde: semLunes}, b));
+      partes.push(b);
+      $("semanaCaja").replaceChildren(...partes);
+      return;
+    }
+    const editable = plan.estado !== "enviado";
+    if(plan.estado === "borrador" || plan.estado === "devuelto"){
+      const b = el("button", {type: "button", id: "semEnviar", text: "Enviar plan"});
+      b.addEventListener("click", () => guardarSemana("pl_plan_enviar", {p_id: plan.id, p_version: plan.version}, b));
+      partes.push(b);
+    }
+    const histPlan = el("ul", {id: "semHist"});
+    const bh = el("button", {type: "button", id: "semHistPlan", text: "Historial del plan"});
+    bh.addEventListener("click", () => verHistorial("plan", plan.id, histPlan));
+    partes.push(bh, histPlan);
+    if(editable) partes.push(formNueva(plan, hoy, domingo));
+    const ul = el("ul", {id: "semVisitas"});
+    const visitas = d.visitas.filter(v => texto(v.plan_id) === texto(plan.id))
+      .sort((a, b) => texto(a.fecha_planificada).localeCompare(texto(b.fecha_planificada)) || hora(a.hora_planificada).localeCompare(hora(b.hora_planificada)));
+    for(const v of visitas) ul.append(filaVisita(v, plan, editable, hoy));
+    partes.push(el("h3", {text: "Visitas"}), ul);
+    if(!visitas.length) partes.push(el("p", {class: "s", text: "Sin visitas todavía."}));
+    $("semanaCaja").replaceChildren(...partes);
+  }
+  function formNueva(plan, hoy, domingo){
+    // P9-OBS (OBS-2a): Buscar deja en el selector solo los clientes cuyo nombre o zona coinciden;
+    // si lo elegido queda fuera, se vacia.
+    const cli = el("select", {id: "nvCliente", aria: "Cliente"});
+    const opciones = q => {
+      const antes = cli.value;
+      cli.replaceChildren(el("option", {value: "", text: "Elige el cliente"}));
+      for(const c of ultimosClientes) if(coincide(claveCliente(c), q))
+        cli.append(el("option", {value: texto(c.id), text: texto(c.nombre) || "(sin nombre)"}));
+      cli.value = Array.from(cli.options).some(o => o.value === antes) ? antes : "";
+    };
+    opciones("");
+    const buscarCli = campoBuscar("nvBuscar", "Buscar cliente", opciones);
+    const fecha = campo("", "date", "", "Fecha", {id: "nvFecha", min: hoy > semLunes ? hoy : semLunes, max: domingo});
+    const hr = campo("", "time", "", "Hora (opcional)", {id: "nvHora"});
+    const tipo = el("select", {id: "nvTipo", aria: "Tipo de visita"});
+    tipo.append(el("option", {value: "", text: "Elige el tipo"}));
+    for(const t of semDatos.tipos.filter(t => t.activo !== false)) tipo.append(el("option", {value: texto(t.id), text: texto(t.nombre)}));
+    const obj = campo("", "text", "", "Objetivo", {id: "nvObjetivo", placeholder: "Objetivo de la visita", maxLength: 200});
+    const b = el("button", {type: "button", id: "nvAgregar", text: "Agregar visita"});
+    b.addEventListener("click", () => {
+      if(!ultimosClientes.some(c => texto(c.id) === cli.value)){ estadoSem("Elige uno de tus clientes."); return; }
+      const p = problemaFecha(fecha.value);
+      if(p){ estadoSem(p); return; }
+      if(!tipo.value){ estadoSem("Elige el tipo de visita."); return; }
+      if(!obj.value.trim()){ estadoSem("Escribe el objetivo de la visita."); return; }
+      guardarSemana("pl_visita_guardar", {p_id: null, p_plan_id: plan.id, p_cliente_id: cli.value, p_fecha: fecha.value,
+        p_hora: hr.value || null, p_tipo_id: tipo.value, p_objetivo: obj.value.trim(), p_version: null}, b);
+    });
+    return el("div", {id: "semNueva"}, etiqueta("Buscar cliente", buscarCli), etiqueta("Cliente", cli), etiqueta("Fecha", fecha), etiqueta("Hora", hr),
+      etiqueta("Tipo", tipo), obj, b);
+  }
+  function filaVisita(v, plan, editable, hoy){
+    const li = el("li", {data: {id: texto(v.id)}});
+    const est = v.estado === "cancelada" ? "Cancelada · motivo: " + texto(v.cancelada_motivo)
+      : (ESTADO_TXT[v.estado] || texto(v.estado)) + " · aprobación " + texto(v.aprobacion) +
+        (v.aprobacion === "devuelta" && hay(v.aprobacion_motivo) ? " · motivo: " + texto(v.aprobacion_motivo) : "");
+    li.append(el("span", {class: "cliente", text: texto(v.cliente_nombre) || texto(v.cliente_id)}),
+      el("span", {class: "cuando", text: cuando(v)}),
+      el("span", {class: "objetivo s", text: texto(v.objetivo)}),
+      el("span", {class: "estado", text: est}));
+    const z = v.estado === "planificada" ? marcaZona(v) : "";
+    if(z) li.append(el("span", {class: "fz", text: z}));
+    // P5: estado de cada marca y los botones Llegue (hoy) y Sali (hoy o el dia siguiente).
+    for(const m of marcasDe(v.id)) li.append(el("span", {class: "marca", text: lineaMarca(m, rolActual === "pedidos")}));
+    const dia = texto(v.fecha_planificada);
+    if(v.estado === "planificada" && dia === hoy){
+      const bl = el("button", {type: "button", class: "llegue", text: "Llegué"});
+      bl.addEventListener("click", () => marcar(v, "llegada", null, bl));
+      li.append(bl);
+    }
+    if(v.estado === "en_sitio" && (dia === hoy || sumarDias(dia, 1) === hoy)){
+      const bs = el("button", {type: "button", class: "sali", text: "Salí"});
+      bs.addEventListener("click", () => editorSalida(li, v));
+      li.append(bs);
+    }
+    // Detalle A: una visita de un dia anterior a hoy no ofrece mover ni cancelar.
+    if(editable && v.estado === "planificada" && texto(v.fecha_planificada) >= hoy){
+      const bm = el("button", {type: "button", class: "mover", text: "Mover"});
+      bm.addEventListener("click", () => {
+        const abierto = li.querySelector(".editor");
+        if(abierto){ abierto.remove(); return; }
+        const f = campo("fecha", "date", texto(v.fecha_planificada), "Nueva fecha");
+        const h = campo("hora", "time", hora(v.hora_planificada), "Nueva hora (opcional)");
+        const ok = el("button", {type: "button", class: "confirmar", text: "Guardar cambio"});
+        ok.addEventListener("click", () => {
+          const p = problemaFecha(f.value);
+          if(p){ estadoSem(p); return; }
+          guardarSemana("pl_visita_guardar", {p_id: v.id, p_plan_id: v.plan_id, p_cliente_id: v.cliente_id, p_fecha: f.value,
+            p_hora: h.value || null, p_tipo_id: v.tipo_id, p_objetivo: texto(v.objetivo), p_version: v.version}, ok);
+        });
+        li.append(el("div", {class: "editor"}, f, h, ok));
+      });
+      const bc = el("button", {type: "button", class: "cancelar", text: "Cancelar"});
+      bc.addEventListener("click", () => editorMotivo(li, "Cancelar visita",
+        (m, b) => guardarSemana("pl_visita_cancelar", {p_id: v.id, p_motivo: m, p_version: v.version}, b), estadoSem));
+      li.append(bm, bc);
+    }
+    const lista = el("ul", {class: "hist"});
+    const bh = el("button", {type: "button", class: "historial", text: "Historial"});
+    bh.addEventListener("click", () => verHistorial("visita", v.id, lista));
+    li.append(bh, lista);
+    return li;
+  }
+  // Historial de un plan o una visita: fecha en hora de Honduras, quien, accion y motivo.
+  // P9-REV (REV-1): tambien para un horario de Configuracion, con su vuelta y su linea de estado.
+  async function verHistorial(entidad, id, lista, vuelta = () => semVuelta, estado = estadoSem){
+    if(lista.childElementCount){ lista.replaceChildren(); return; }
+    const mia = vuelta();
+    try{
+      const filas = await rpc("pl_leer_historial", {p_entidad: entidad, p_entidad_id: texto(id)}, enPantalla);
+      if(mia !== vuelta()) return;
+      const hs = Array.isArray(filas) ? filas : [];
+      lista.replaceChildren(...hs.map(h => el("li", {text: lineaHist(h)})));
+      if(!hs.length) lista.append(el("li", {text: "Sin historial."}));
+    }catch(e){
+      if(mia !== vuelta() || falloComun(e)) return;
+      estado(e.message || "No se pudo leer el historial.");
+    }
+  }
+
+  // ---- Planes por aprobar (coordinador decide; admin solo lee, F2-8a).
+  const apEstadoP = el("p", {id: "apEstado", role: "status"});
+  const tituloAp = el("h2", {text: "Planes por aprobar"});
+  function estadoAp(t){ apEstadoP.textContent = t; }
+  function cerrarAprobar(){
+    apVuelta++;
+    apDatos = null;
+    apEstadoP.textContent = "";
+    $("aprobarCaja").replaceChildren();
+    $("aprobarCaja").hidden = true;
+  }
+  async function abrirAprobar(){
+    if(saliendo || !TODO.includes(rolActual)) return;
+    if(!$("aprobarCaja").hidden){ cerrarAprobar(); return; }
+    cerrarOtras("aprobarCaja");
+    $("aprobarCaja").replaceChildren(tituloAp, apEstadoP);
+    $("aprobarCaja").hidden = false;
+    await recargarAprobar("Al día");
+  }
+  async function recargarAprobar(mensaje){
+    const mia = ++apVuelta;
+    const email = enPantalla, desde = lunesDe(hoyHonduras());
+    estadoAp("Cargando…");
+    try{
+      const d = {};
+      d.generadores = await rpc("pl_leer_generadores", {}, email);
+      d.planes = await rpc("pl_leer_planes", {p_desde: desde, p_hasta: null}, email);
+      d.visitas = await rpc("pl_leer_visitas", {p_desde: desde, p_hasta: null}, email);
+      d.alertas = await rpc("pl_leer_alertas_reasignacion", {}, email);
+      if(mia !== apVuelta) return;
+      for(const k of Object.keys(d)) if(!Array.isArray(d[k])) d[k] = [];
+      apDatos = d;
+      pintarAprobar(rolActual === "coordinador");
+      estadoAp(mensaje);
+    }catch(e){
+      if(mia !== apVuelta || falloComun(e)) return;
+      estadoAp(e.message || "No se pudo leer lo pendiente.");
+    }
+  }
+  // Unica forma de decidir: una funcion pl_* de la lista del coordinador, y solo como coordinador.
+  async function decidir(fn, args, boton){
+    if(saliendo || rolActual !== "coordinador" || !ESCRIBE_COORDINADOR.includes(fn)) return;
+    const email = enPantalla;
+    if(boton) boton.disabled = true;
+    estadoAp("Guardando…");
+    try{
+      await rpc(fn, args, email);
+    }catch(e){
+      if(boton) boton.disabled = false;
+      if(falloComun(e)) return;
+      if(e.tipo === "base" && e.status === 409){ await recargarAprobar(CONFLICTO); return; }
+      estadoAp(mensajeEscritura(e));
+      return;
+    }
+    await recargarAprobar("Guardado.");
+  }
+  function nombreDe(correo){
+    if(!hay(correo)) return "sin responsable";
+    const g = apDatos.generadores.find(x => bajo(x.correo) === bajo(correo));
+    return g && hay(g.nombre) ? texto(g.nombre) : texto(correo);
+  }
+  function lista(id, titulo, filas, pintarFila){
+    const t = el("div", {}, el("h3", {text: titulo}));
+    const ul = el("ul", {id});
+    for(const f of filas) ul.append(pintarFila(f));
+    t.append(ul);
+    if(!filas.length) t.append(el("p", {class: "s", text: "Nada pendiente."}));
+    return t;
+  }
+  function boton(clase, textoBoton, alClic){
+    const b = el("button", {type: "button", class: clase, text: textoBoton});
+    b.addEventListener("click", () => alClic(b));
+    return b;
+  }
+  function pintarAprobar(coord){
+    const d = apDatos;
+    const planDe = id => d.planes.find(p => texto(p.id) === texto(id)) || null;
+    const partes = [tituloAp, apEstadoP];
+    if(!coord) partes.push(el("p", {class: "s", text: "Solo coordinación aprueba, devuelve o reasigna (F2-8a). Aquí lo ves en solo lectura."}));
+
+    partes.push(lista("apPlanes", "Planes enviados", d.planes.filter(p => p.estado === "enviado"), p => {
+      const li = el("li", {data: {id: texto(p.id)}});
+      li.append(el("span", {class: "quien cliente", text: nombreDe(p.generador)}),
+        el("span", {class: "semana", text: "Semana " + texto(p.desde) + " a " + texto(p.hasta)}));
+      const vis = el("div", {class: "visitas s"});
+      for(const v of d.visitas.filter(v => texto(v.plan_id) === texto(p.id) && v.estado === "planificada"))
+        vis.append(el("span", {text: texto(v.cliente_nombre) + " · " + cuando(v) + (marcaZona(v) ? " · " + marcaZona(v) : "")}));
+      li.append(vis);
+      if(coord){
+        li.append(boton("aprobarPlan", "Aprobar plan", b => decidir("pl_plan_decidir", {p_id: p.id, p_decision: "aprobar", p_motivo: null, p_version: p.version}, b)),
+          boton("devolverPlan", "Devolver", () => editorMotivo(li, "Devolver plan",
+            (m, b) => decidir("pl_plan_decidir", {p_id: p.id, p_decision: "devolver", p_motivo: m, p_version: p.version}, b), estadoAp)));
+      }
+      return li;
+    }));
+
+    const filaV = v => el("li", {data: {id: texto(v.id)}},
+      el("span", {class: "cliente", text: texto(v.cliente_nombre) || texto(v.cliente_id)}),
+      el("span", {text: cuando(v) + " · " + nombreDe(v.generador)}));
+    partes.push(lista("apVisitas", "Visitas cambiadas en planes aprobados",
+      d.visitas.filter(v => v.estado === "planificada" && v.aprobacion === "pendiente" && (planDe(v.plan_id) || {}).estado === "aprobado"), v => {
+        const li = filaV(v);
+        if(coord) li.append(boton("aprobarVisita", "Aprobar visita", b => decidir("pl_visita_decidir", {p_id: v.id, p_decision: "aprobar", p_motivo: null, p_version: v.version}, b)),
+          boton("devolverVisita", "Devolver visita", () => editorMotivo(li, "Devolver visita",
+            (m, b) => decidir("pl_visita_decidir", {p_id: v.id, p_decision: "devolver", p_motivo: m, p_version: v.version}, b), estadoAp)));
+        return li;
+      }));
+
+    partes.push(lista("apZona", "Fuera de zona por aprobar (cliente sin ubicación validada)",
+      // P6 (A-b): tambien las visitas en sitio y realizadas; nunca las canceladas.
+      d.visitas.filter(v => ["planificada", "en_sitio", "realizada"].includes(v.estado) && v.fuera_zona === "pendiente"), v => {
+        const li = filaV(v);
+        li.append(el("span", {class: "fz", text: marcaZona(v)}));
+        if(coord) li.append(boton("aprobarZona", "Aprobar fuera de zona", () => editorMotivo(li, "Aprobar fuera de zona",
+          (m, b) => decidir("pl_visita_fuera_zona_aprobar", {p_id: v.id, p_motivo: m, p_version: v.version}, b), estadoAp)));
+        return li;
+      }));
+
+    partes.push(lista("apAlertas", "Alertas de reasignación (el cliente cambió de responsable)", d.alertas, a => {
+      const li = el("li", {data: {id: texto(a.visita_id)}},
+        el("span", {class: "cliente", text: texto(a.cliente_nombre) || texto(a.cliente_id)}),
+        el("span", {text: texto(a.fecha_planificada) + " · planificada por " + nombreDe(a.generador) +
+          " · responsable actual: " + nombreDe(a.responsable_actual)}));
+      if(coord) li.append(boton("reasignar", "Reasignar", () => editorMotivo(li, "Reasignar visita",
+        (m, b) => decidir("pl_visita_reasignar", {p_id: a.visita_id, p_motivo: m, p_version: a.version}, b), estadoAp)));
+      return li;
+    }));
+    $("aprobarCaja").replaceChildren(...partes);
+  }
+
+  // ------------------------------------------- P4: Aviso de uso de ubicacion --
+  // El coordinador publica el aviso; cada generador lo acepta o lo retira solo para si; admin y
+  // coordinador ven el estado por generador. Todo vive solo en memoria de esta pagina y se
+  // escribe solo por funciones pl_* de la base, que vuelve a comprobar todo y deja el
+  // historial. P4 no toma ni guarda ninguna ubicacion.
+  const ESCRIBE_AVISO = {pl_aviso_publicar: "coordinador", pl_aviso_aceptar: "pedidos", pl_aviso_retirar: "pedidos"};
+  const PLAZO_MAL = "El plazo es un número entero de días, de 1 a 3650.";
+  const SIN_UBICACION = "tu ubicación no se usa en Planificación.";
+  let avVuelta = 0, avDatos = null;
+  const avEstadoP = el("p", {id: "avEstado", role: "status"});
+  const tituloAv = el("h2", {text: "Aviso de uso de ubicación"});
+  function estadoAv(t){ avEstadoP.textContent = t; }
+  function cerrarAviso(){
+    avVuelta++;
+    avDatos = null;
+    avEstadoP.textContent = "";
+    $("avisoCaja").replaceChildren();
+    $("avisoCaja").hidden = true;
+  }
+  async function abrirAviso(){
+    if(saliendo || !ROLES.includes(rolActual)) return;
+    if(!$("avisoCaja").hidden){ cerrarAviso(); return; }
+    cerrarOtras("avisoCaja");
+    $("avisoCaja").replaceChildren(tituloAv, avEstadoP);
+    $("avisoCaja").hidden = false;
+    await recargarAviso("Al día");
+  }
+  async function recargarAviso(mensaje){
+    const mia = ++avVuelta;
+    const email = enPantalla, todo = TODO.includes(rolActual);
+    estadoAv("Cargando…");
+    try{
+      const d = {};
+      d.vigente = await rpc("pl_leer_aviso_vigente", {}, email);
+      d.aceptaciones = await rpc("pl_leer_aceptaciones", {}, email);
+      d.generadores = todo ? await rpc("pl_leer_generadores", {}, email) : [];
+      if(mia !== avVuelta) return;
+      for(const k of Object.keys(d)) if(!Array.isArray(d[k])) d[k] = [];
+      d.aviso = d.vigente[0] || null;
+      avDatos = d;
+      pintarAviso();
+      estadoAv(mensaje);
+    }catch(e){
+      if(mia !== avVuelta || falloComun(e)) return;
+      estadoAv(e.message || "No se pudo leer el aviso.");
+    }
+  }
+  // Unica forma de escribir el aviso: publicar solo como coordinador; aceptar y retirar solo
+  // como pedidos (para si: la base pone el generador).
+  async function guardarAviso(fn, args, boton){
+    if(saliendo || !ESCRIBE_AVISO[fn] || rolActual !== ESCRIBE_AVISO[fn]) return;
+    const email = enPantalla;
+    if(boton) boton.disabled = true;
+    estadoAv("Guardando…");
+    try{
+      await rpc(fn, args, email);
+    }catch(e){
+      if(boton) boton.disabled = false;
+      if(falloComun(e)) return;
+      if(e.tipo === "base" && e.status === 409){ await recargarAviso(CONFLICTO); return; }
+      estadoAv(mensajeEscritura(e));
+      return;
+    }
+    await recargarAviso("Guardado.");
+  }
+  const fechaDe = v => hay(v) ? diaHonduras(v) : "";
+  function estadoGenerador(a){
+    if(!a) return "Sin aceptar";
+    if(a.estado === "vigente") return "Aceptó la versión " + texto(a.version) + " el " + fechaDe(a.aceptado_en);
+    if(a.estado === "retirado") return "Retiró su aceptación el " + fechaDe(a.retirado_en) + " (versión " + texto(a.version) + ")";
+    if(a.estado === "version_anterior") return "Sin aceptar la versión vigente (aceptó la versión " + texto(a.version) + ")";
+    return "Sin aceptar";
+  }
+  function miEstado(a, av){
+    if(!a) return "No has aceptado este aviso: " + SIN_UBICACION;
+    if(a.estado === "vigente") return "Aceptaste la versión " + texto(a.version) + " el " + fechaDe(a.aceptado_en) + ". Puedes retirarla cuando quieras.";
+    if(a.estado === "retirado") return "Retiraste tu aceptación el " + fechaDe(a.retirado_en) + " (versión " + texto(a.version) + "): " + SIN_UBICACION;
+    return "Hay una versión nueva del aviso (versión " + texto(av.version) + "). Aceptaste la versión " + texto(a.version) +
+      "; mientras no aceptes la nueva, " + SIN_UBICACION;
+  }
+  // Retirar: pide confirmar; el motivo es opcional.
+  function bloqueRetiro(){
+    const caja = el("div", {id: "avRetiroCaja"});
+    const b = el("button", {type: "button", id: "avRetirar", text: "Retirar mi aceptación"});
+    b.addEventListener("click", () => {
+      if(caja.querySelector("#avMotivo")) return;
+      const motivo = campo("", "text", "", "Motivo del retiro (opcional)", {id: "avMotivo", placeholder: "Motivo (opcional)"});
+      const ok = el("button", {type: "button", id: "avConfirmarRetiro", text: "Confirmar retiro"});
+      const no = el("button", {type: "button", id: "avCancelarRetiro", text: "Cancelar"});
+      ok.addEventListener("click", () => {
+        const m = motivo.value.trim();
+        if(m.length > 200){ estadoAv("El motivo, si lo pones, lleva hasta 200 caracteres."); return; }
+        guardarAviso("pl_aviso_retirar", {p_motivo: m || null}, ok);
+      });
+      no.addEventListener("click", () => { caja.replaceChildren(b); });
+      caja.append(el("div", {class: "editor"},
+        el("p", {class: "s", text: "Al retirarla, Planificación deja de usar tu ubicación desde ese momento."}), motivo, ok, no));
+    });
+    caja.append(b);
+    return caja;
+  }
+  // Formulario del coordinador, precargado con el vigente (la base rechaza publicar sin cambio).
+  function formularioAviso(av){
+    const tx = el("textarea", {id: "avTexto", aria: "Texto del aviso", rows: 10});
+    tx.value = av ? texto(av.texto) : "";
+    const pl = campo("", "number", av ? av.plazo_dias : "", "Plazo de conservación en días", {id: "avPlazo", min: 1, max: 3650, step: 1});
+    const ent = el("input", {type: "checkbox", id: "avEntiendo", aria: "Entiendo que una versión nueva deja a todos sin aceptación"});
+    const pub = el("button", {type: "button", id: "avPublicar", text: "Publicar versión " + (av ? Number(av.version) + 1 : 1)});
+    pub.addEventListener("click", () => {
+      const t = tx.value.trim(), ps = pl.value.trim();
+      if(!t){ estadoAv("Escribe el texto del aviso."); return; }
+      if(t.length > 20000){ estadoAv("El texto del aviso lleva hasta 20000 caracteres."); return; }
+      if(!/^\d+$/.test(ps) || Number(ps) < 1 || Number(ps) > 3650){ estadoAv(PLAZO_MAL); return; }
+      const plazo = Number(ps);
+      if(av && t === texto(av.texto).trim() && plazo === Number(av.plazo_dias)){
+        estadoAv("No cambió nada: el texto y el plazo son los del aviso vigente."); return;
+      }
+      if(!ent.checked){ estadoAv("Marca la casilla: una versión nueva deja a todos sin aceptación hasta que la acepten."); return; }
+      guardarAviso("pl_aviso_publicar", {p_texto: t, p_plazo_dias: plazo, p_version_vista: av ? av.version : null}, pub);
+    });
+    const guia = el("div", {id: "avGuia", class: "s"},
+      el("p", {text: "El texto lo escribe coordinación. Debe decir qué se toma, cuándo, quién lo ve, por cuánto tiempo se conserva y cómo se retira la aceptación, y limitarse a Planificación."}),
+      el("p", {text: "Ajusta el texto a la normativa hondureña verificable antes de publicarlo; esta guía no sustituye la asesoría de un abogado. El plazo va de 1 a 3650 días: es un tope técnico contra errores de digitación, no un plazo legal."}),
+      el("p", {text: "El aviso publicado no se edita: cada cambio es una versión nueva."}));
+    return el("div", {id: "avForm", class: "editor"}, el("h3", {text: "Publicar el aviso"}), guia,
+      etiqueta("Texto del aviso", tx), etiqueta("Plazo de conservación de las coordenadas (días)", pl),
+      etiqueta("Entiendo que una versión nueva deja a todos sin aceptación hasta que la acepten", ent), pub);
+  }
+  function pintarAviso(){
+    const d = avDatos, av = d.aviso, ped = rolActual === "pedidos";
+    const partes = [tituloAv, avEstadoP];
+    if(av){
+      partes.push(el("p", {id: "avVersion", class: "s", text: "Versión " + texto(av.version) + " · publicada el " + fechaDe(av.publicado_en)}),
+        el("div", {id: "avTextoVigente", class: "avTexto", text: texto(av.texto)}),
+        el("p", {id: "avPlazoVigente", text: "Plazo de conservación de las coordenadas: " + texto(av.plazo_dias) + " días."}));
+    }else{
+      partes.push(el("p", {id: "avSinAviso", text: ped ? "No hay aviso publicado: " + SIN_UBICACION : "No hay aviso publicado."}));
+    }
+    if(ped && av){
+      const mia = d.aceptaciones.find(a => bajo(a.generador) === bajo(enPantalla)) || null;
+      partes.push(el("p", {id: "avMiEstado", text: miEstado(mia, av)}));
+      if(mia && mia.estado === "vigente") partes.push(bloqueRetiro());
+      else{
+        const b = boton("", "Acepto este aviso", x => guardarAviso("pl_aviso_aceptar", {p_aviso_id: av.id}, x));
+        b.id = "avAceptar";
+        partes.push(b);
+      }
+    }
+    if(rolActual === "admin") partes.push(el("p", {class: "s", text: "Solo coordinación publica el aviso. Aquí lo ves en solo lectura."}));
+    if(rolActual === "coordinador") partes.push(formularioAviso(av));
+    if(TODO.includes(rolActual)){
+      const ul = el("ul", {id: "avEstados"});
+      const vistos = new Set();
+      const fila = (correo, nombre) => {
+        vistos.add(bajo(correo));
+        const a = d.aceptaciones.find(x => bajo(x.generador) === bajo(correo)) || null;
+        ul.append(el("li", {data: {correo: texto(correo)}}, el("span", {class: "nombre", text: hay(nombre) ? texto(nombre) : texto(correo)}),
+          el("span", {class: "estado", text: estadoGenerador(a)})));
+      };
+      for(const g of d.generadores) fila(g.correo, g.nombre);
+      for(const a of d.aceptaciones) if(!vistos.has(bajo(a.generador))) fila(a.generador, null);
+      partes.push(el("h3", {text: "Estado por generador"}), ul);
+    }
+    $("avisoCaja").replaceChildren(...partes);
+  }
+
+  // ------------------------------------------------- P5: Llegue y Sali con GPS --
+  // Solo el generador marca, y solo lo suyo. La base vuelve a comprobar todo (dia, estado,
+  // radio, aceptacion, version), calcula la distancia y la zona y deja el historial sin
+  // coordenadas. La posicion solo vive en una variable local de marcar mientras se envia.
+  const ESTADO_TXT = {planificada: "Planificada", en_sitio: "En sitio", realizada: "Realizada"};
+  const ESPERA_GPS = 15000;          // tiempo limite del navegador para dar la posicion
+  const GPS_NEGADO = "El navegador no tiene permiso de ubicación: actívalo en los ajustes del sitio y vuelve a tocar el botón. No se guardó nada.";
+  // P9-REV (REV-3): pide permitir la ubicacion si el navegador pregunto.
+  const GPS_TIEMPO = "No se obtuvo la ubicación a tiempo: no se guardó nada. Si el navegador te preguntó por tu ubicación, elige Permitir y vuelve a tocar el botón.";
+  const GPS_ERROR = "No se pudo obtener la ubicación: no se guardó nada. Intenta de nuevo.";
+  const MOTIVOS = {sin_aprobar: "visita sin aprobar", sin_ubicacion: "sin ubicación", sin_ficha: "cliente sin ubicación validada",
+    fuera_radio: "fuera del radio", precision_baja: "precisión baja", fuera_horario: "fuera de horario", sin_horario: "sin horario",
+    dia_no_laborable: "día no laborable", cierre_por_retiro: "cerrada por retiro de la aceptación", salida_otro_dia: "salida otro día",
+    cierre_coordinador: "cerrada por coordinación"};
+  let marcando = false;
+
+  // AV-1a: por que la base dice que esta marca va sin ubicacion (clave horario de pl_puedo_marcar).
+  const SIN_GPS_POR = {fuera_horario: "estás fuera de tu horario", sin_horario: "no tienes horario registrado para hoy",
+    dia_no_laborable: "hoy es día no laborable para ti"};
+  const metros = v => String(Math.round(Number(v)));
+  // AV-2a: sin distancia (la purga la vacia) se muestra "—"; sin ficha validada sigue su texto.
+  const SIN_DIST = "—";
+  // P9-OBS (OBS-5a): simple = el generador; ve un texto simple en lugar del motivo tecnico.
+  const PARA_REVISION_GEN = "queda para revisión de coordinación";
+  function lineaMarca(m, simple){
+    const partes = [(m.marca === "llegada" ? "Llegada " : "Salida ") + hora(m.hora_honduras)];
+    const mot = Array.isArray(m.revision_motivos) ? m.revision_motivos : [];
+    const dist = hay(m.distancia_m) ? metros(m.distancia_m) : SIN_DIST;
+    if(m.zona === "en_zona") partes.push("en zona (" + dist + " m)");
+    else if(m.zona === "fuera_de_zona") partes.push("fuera de zona" + (!hay(m.distancia_m) && mot.includes("sin_ficha")
+      ? " (cliente sin ubicación validada)" : " (" + dist + " m; radio " + metros(m.radio_m) + " m)"));
+    else partes.push("sin ubicación");
+    if(mot.length) partes.push(simple ? PARA_REVISION_GEN : "para revisión: " + mot.map(x => MOTIVOS[x] || texto(x)).join(", "));
+    if(hay(m.resultado_nombre)) partes.push("resultado: " + texto(m.resultado_nombre));
+    if(hay(m.proxima_accion)) partes.push("próxima acción: " + texto(m.proxima_accion));
+    return partes.join(" · ");
+  }
+  function marcasDe(id){
+    const todas = semDatos && Array.isArray(semDatos.marcas) ? semDatos.marcas : [];
+    return todas.filter(m => texto(m.visita_id) === texto(id))
+      .sort((a, b) => (a.marca === "llegada" ? 0 : 1) - (b.marca === "llegada" ? 0 : 1));
+  }
+
+  // Unica forma de marcar: pl_visita_marcar, y solo como pedidos. Primero pregunta a la base si
+  // se puede y si hay aceptacion vigente; solo entonces pide la ubicacion, una vez.
+  async function marcar(v, marca, extra, boton){
+    if(saliendo || marcando || rolActual !== "pedidos") return;
+    const email = enPantalla;
+    marcando = true;
+    if(boton) boton.disabled = true;
+    estadoSem("Revisando…");
+    let pos = null, hecho = false, fase = "base", sinGps = "";
+    try{
+      const puede = await rpc("pl_puedo_marcar", {p_visita_id: v.id, p_marca: marca}, email);
+      if(!puede || puede.puede !== true){ estadoSem("No se marcó: " + (texto(puede && puede.motivo) || "la base no lo permite.")); return; }
+      // AV-1a: fuera de horario, sin horario o dia no laborable la base dice con_ubicacion false
+      // y por que; el GPS no se lee y al guardar se dice.
+      if(puede.con_ubicacion !== true && Object.prototype.hasOwnProperty.call(SIN_GPS_POR, puede.horario)) sinGps = SIN_GPS_POR[puede.horario];
+      if(puede.con_ubicacion === true){
+        estadoSem("Tomando tu ubicación…");
+        fase = "gps";                    // cualquier fallo aqui es de la ubicacion: no se guarda nada
+        pos = await new Promise((ok, mal) => {
+          const g = navigator.geolocation;
+          if(!g){ mal(error("gps", GPS_ERROR)); return; }
+          let listo = false;
+          const tope = setTimeout(() => fin(mal, error("gps", GPS_TIEMPO)), ESPERA_GPS + 5000);
+          function fin(f, x){ if(listo) return; listo = true; clearTimeout(tope); f(x); }
+          g.getCurrentPosition(p => {
+            const c = p && p.coords;
+            if(!c || !Number.isFinite(c.latitude) || !Number.isFinite(c.longitude) || !Number.isFinite(c.accuracy)){ fin(mal, error("gps", GPS_ERROR)); return; }
+            fin(ok, {lat: c.latitude, lon: c.longitude, precision: c.accuracy});
+          }, e => fin(mal, error("gps", e && e.code === 1 ? GPS_NEGADO : e && e.code === 3 ? GPS_TIEMPO : GPS_ERROR)),
+          {enableHighAccuracy: true, maximumAge: 0, timeout: ESPERA_GPS});
+        });
+      }
+      fase = "base";
+      estadoSem("Guardando…");
+      await rpc("pl_visita_marcar", {p_visita_id: v.id, p_marca: marca, p_lat: pos ? pos.lat : null, p_lon: pos ? pos.lon : null,
+        p_precision_m: pos ? pos.precision : null, p_resultado_id: (extra && extra.resultado) || null,
+        p_proxima_accion: (extra && extra.proxima) || null, p_version: v.version}, email);
+      hecho = true;
+    }catch(e){
+      pos = null;
+      if(falloComun(e)) return;
+      if(e.tipo === "base" && e.status === 409){ await recargarSemana(CONFLICTO); return; }
+      estadoSem(e.tipo === "gps" ? e.message : fase === "gps" ? GPS_ERROR : mensajeEscritura(e));
+      return;
+    }finally{
+      pos = null;
+      marcando = false;
+      if(boton) boton.disabled = false;
+    }
+    if(hecho) await recargarSemana(sinGps ? "Guardado sin ubicación: " + sinGps +
+      ". No se leyó tu ubicación y la marca queda para revisión de coordinación." : "Guardado.");
+  }
+
+  // Sali: resultado (de los activos) y proxima accion si el resultado la pide. Abrirlo no pide
+  // la ubicacion: eso pasa al confirmar, en marcar.
+  async function editorSalida(li, v){
+    const abierto = li.querySelector(".editorSalida");
+    if(abierto){ abierto.remove(); return; }
+    const mia = semVuelta;
+    let res;
+    try{
+      res = await rpc("pl_leer_resultados", {}, enPantalla);
+    }catch(e){
+      if(mia !== semVuelta || falloComun(e)) return;
+      estadoSem(e.message || "No se pudieron leer los resultados.");
+      return;
+    }
+    if(mia !== semVuelta || li.querySelector(".editorSalida")) return;
+    const lista = (Array.isArray(res) ? res : []).filter(r => r && r.activo !== false);
+    const sel = el("select", {class: "resultado", aria: "Resultado de la visita"});
+    sel.append(el("option", {value: "", text: "Elige el resultado"}));
+    for(const r of lista) sel.append(el("option", {value: texto(r.id), text: texto(r.nombre)}));
+    const prox = campo("proxima", "text", "", "Próxima acción", {placeholder: "Próxima acción (si el resultado la pide)", maxLength: 200});
+    const ok = el("button", {type: "button", class: "confirmarSalida", text: "Marcar salida"});
+    ok.addEventListener("click", () => {
+      const r = lista.find(x => texto(x.id) === sel.value);
+      if(!r){ estadoSem("Elige el resultado de la visita."); return; }
+      const p = prox.value.trim();
+      if(r.pide_proxima_accion === true && !p){ estadoSem("Ese resultado pide la próxima acción."); return; }
+      marcar(v, "salida", {resultado: r.id, proxima: p || null}, ok);
+    });
+    li.append(el("div", {class: "editor editorSalida"}, sel, prox, ok));
+  }
+
+  // ---- Marcas (admin y coordinador, solo lectura; sin mapa ni coordenadas; la revision es P6).
+  const FILTROS = [["todas", "Todas"], ["fuera_de_zona", "Fuera de zona"], ["sin_ubicacion", "Sin ubicación"], ["revision", "Para revisión"]];
+  let mkVuelta = 0, mkDatos = null, mkLunes = "", mkFiltro = "todas";
+  const mkEstadoP = el("p", {id: "mkEstado", role: "status"});
+  const tituloMk = el("h2", {text: "Marcas"});
+  function estadoMk(t){ mkEstadoP.textContent = t; }
+  function cerrarMarcas(){
+    mkVuelta++;
+    mkDatos = null;
+    mkEstadoP.textContent = "";
+    $("marcasCaja").replaceChildren();
+    $("marcasCaja").hidden = true;
+  }
+  async function abrirMarcas(){
+    if(saliendo || !TODO.includes(rolActual)) return;
+    if(!$("marcasCaja").hidden){ cerrarMarcas(); return; }
+    cerrarOtras("marcasCaja");
+    mkLunes = lunesDe(hoyHonduras());
+    mkFiltro = "todas";
+    $("marcasCaja").replaceChildren(tituloMk, mkEstadoP);
+    $("marcasCaja").hidden = false;
+    await recargarMarcas("Al día");
+  }
+  async function recargarMarcas(mensaje){
+    const mia = ++mkVuelta;
+    const email = enPantalla;
+    estadoMk("Cargando…");
+    try{
+      const d = {};
+      d.generadores = await rpc("pl_leer_generadores", {}, email);
+      d.marcas = await rpc("pl_leer_marcas", {p_desde: mkLunes, p_hasta: sumarDias(mkLunes, 6)}, email);
+      // P9-REV (REV-4): la decision de Revision de cada marca, misma semana.
+      d.revisiones = await rpc("pl_leer_revisiones", {p_desde: mkLunes, p_hasta: sumarDias(mkLunes, 6)}, email);
+      if(mia !== mkVuelta) return;
+      for(const k of Object.keys(d)) if(!Array.isArray(d[k])) d[k] = [];
+      mkDatos = d;
+      pintarMarcas();
+      estadoMk(mensaje);
+    }catch(e){
+      if(mia !== mkVuelta || falloComun(e)) return;
+      estadoMk(e.message || "No se pudieron leer las marcas.");
+    }
+  }
+  function pintarMarcas(){
+    const d = mkDatos;
+    const nombre = correo => {
+      const g = d.generadores.find(x => bajo(x.correo) === bajo(correo));
+      return g && hay(g.nombre) ? texto(g.nombre) : texto(correo);
+    };
+    const sem = el("select", {id: "mkSemana", aria: "Semana"});
+    const primero = lunesDe(hoyHonduras());
+    for(let i = 0; i < SEMANAS; i++){
+      const l = sumarDias(primero, -7 * i);
+      sem.append(el("option", {value: l, text: l + " a " + sumarDias(l, 6)}));
+    }
+    sem.value = mkLunes;
+    sem.addEventListener("change", () => { mkLunes = sem.value; recargarMarcas("Al día"); });
+    const fil = el("select", {id: "mkFiltro", aria: "Filtro"});
+    for(const [v, t] of FILTROS) fil.append(el("option", {value: v, text: t}));
+    fil.value = mkFiltro;
+    const ul = el("ul", {id: "mkLista"});
+    const vacio = el("p", {class: "s", text: "Sin marcas."});
+    // P9-REV (REV-4): estado de revision de una marca con motivos (como en Revision); la salida de
+    // cierre de coordinacion no se revisa y no lleva estado. null = sin linea (el.append lo salta).
+    const estadoRevision = m => {
+      const mot = Array.isArray(m.revision_motivos) ? m.revision_motivos : [];
+      if(!mot.length || mot.includes("cierre_coordinador")) return null;
+      const r = d.revisiones.find(x => texto(x.marca_id) === texto(m.id));
+      return el("span", {class: "revision", text: !r ? "Pendiente de revisión"
+        : (r.decision === "aprobada" ? "Aprobada" : "Rechazada") + " el " + fechaHora(r.decidido_en) + " · " + texto(r.nota)});
+    };
+    const pintarLista = () => {
+      const pasa = m => mkFiltro === "todas"
+        || (mkFiltro === "revision" ? Array.isArray(m.revision_motivos) && m.revision_motivos.length > 0 : m.zona === mkFiltro);
+      const filas = d.marcas.filter(pasa);
+      ul.replaceChildren(...filas.map(m => el("li", {data: {id: texto(m.id)}},
+        el("span", {class: "quien cliente", text: nombre(m.generador)}),
+        el("span", {class: "s", text: (texto(m.cliente_nombre) || texto(m.cliente_id)) + " · visita del " + texto(m.fecha_planificada)}),
+        el("span", {class: "marca", text: lineaMarca(m)}),
+        estadoRevision(m))));
+      vacio.hidden = filas.length > 0;
+    };
+    fil.addEventListener("change", () => { mkFiltro = fil.value; pintarLista(); });
+    pintarLista();
+    $("marcasCaja").replaceChildren(tituloMk, mkEstadoP, etiqueta("Semana", sem), etiqueta("Ver", fil),
+      el("p", {class: "s", text: "Solo lectura, sin mapa ni coordenadas. Fuera de zona: lejos del radio o cliente sin ubicación validada. La revisión de las marcas está en Revisión."}),
+      ul, vacio);
+  }
+
+  // ------------------------------------------- P6: Revision del Coordinador --
+  // El coordinador revisa las marcas con motivos (una sola decision por marca, con nota, que no
+  // se cambia) y cierra las visitas en sitio de hace dos dias o mas, que ya no se cierran con
+  // Sali; el admin lo ve en solo lectura (F2-8a). La base vuelve a comprobar todo y deja el
+  // historial. Sin ubicacion ni coordenadas; todo vive solo en memoria de esta pagina.
+  const ESCRIBE_REVISION = ["pl_marca_revisar", "pl_visita_cerrar_en_sitio"];
+  const NOTA_MAL = "La nota lleva de 8 a 120 caracteres.";
+  let rvVuelta = 0, rvDatos = null, rvLunes = "";
+  const rvEstadoP = el("p", {id: "rvEstado", role: "status"});
+  const tituloRv = el("h2", {text: "Revisión"});
+  function estadoRv(t){ rvEstadoP.textContent = t; }
+  function cerrarRevision(){
+    rvVuelta++;
+    rvDatos = null;
+    rvEstadoP.textContent = "";
+    $("revisionCaja").replaceChildren();
+    $("revisionCaja").hidden = true;
+  }
+  async function abrirRevision(){
+    if(saliendo || !TODO.includes(rolActual)) return;
+    if(!$("revisionCaja").hidden){ cerrarRevision(); return; }
+    cerrarOtras("revisionCaja");
+    rvLunes = lunesDe(hoyHonduras());
+    $("revisionCaja").replaceChildren(tituloRv, rvEstadoP);
+    $("revisionCaja").hidden = false;
+    await recargarRevision("Al día");
+  }
+  async function recargarRevision(mensaje){
+    const mia = ++rvVuelta;
+    const email = enPantalla, hasta = sumarDias(rvLunes, 6);
+    estadoRv("Cargando…");
+    try{
+      const d = {};
+      d.generadores = await rpc("pl_leer_generadores", {}, email);
+      d.marcas = await rpc("pl_leer_marcas", {p_desde: rvLunes, p_hasta: hasta}, email);
+      d.revisiones = await rpc("pl_leer_revisiones", {p_desde: rvLunes, p_hasta: hasta}, email);
+      // Visitas hasta anteayer (hora de Honduras): de ahi salen las en sitio sin cerrar.
+      d.visitas = await rpc("pl_leer_visitas", {p_desde: null, p_hasta: sumarDias(hoyHonduras(), -2)}, email);
+      if(mia !== rvVuelta) return;
+      for(const k of Object.keys(d)) if(!Array.isArray(d[k])) d[k] = [];
+      rvDatos = d;
+      pintarRevision(rolActual === "coordinador");
+      estadoRv(mensaje);
+    }catch(e){
+      if(mia !== rvVuelta || falloComun(e)) return;
+      estadoRv(e.message || "No se pudo leer lo que está para revisión.");
+    }
+  }
+  // Unica forma de revisar o cerrar: una funcion pl_* de la lista, y solo como coordinador.
+  async function revisar(fn, args, boton){
+    if(saliendo || rolActual !== "coordinador" || !ESCRIBE_REVISION.includes(fn)) return;
+    const email = enPantalla;
+    if(boton) boton.disabled = true;
+    estadoRv("Guardando…");
+    try{
+      await rpc(fn, args, email);
+    }catch(e){
+      if(boton) boton.disabled = false;
+      if(falloComun(e)) return;
+      if(e.tipo === "base" && e.status === 409){ await recargarRevision(CONFLICTO); return; }
+      estadoRv(mensajeEscritura(e));
+      return;
+    }
+    await recargarRevision("Guardado.");
+  }
+  // Editor de nota bajo una fila: de 8 a 120 caracteres.
+  function editorNota(li, textoBoton, alConfirmar){
+    const abierto = li.querySelector(".editor");
+    if(abierto){ abierto.remove(); return; }
+    const nota = campo("nota", "text", "", "Nota", {placeholder: "Nota (8 a 120 caracteres)", maxLength: 120});
+    const b = el("button", {type: "button", class: "confirmar", text: textoBoton});
+    b.addEventListener("click", () => {
+      const n = nota.value.trim();
+      if(n.length < 8 || n.length > 120){ estadoRv(NOTA_MAL); return; }
+      alConfirmar(n, b);
+    });
+    li.append(el("div", {class: "editor"}, nota, b));
+  }
+  function pintarRevision(coord){
+    const d = rvDatos;
+    const nombre = correo => {
+      const g = d.generadores.find(x => bajo(x.correo) === bajo(correo));
+      return g && hay(g.nombre) ? texto(g.nombre) : texto(correo);
+    };
+    const sem = el("select", {id: "rvSemana", aria: "Semana"});
+    const primero = lunesDe(hoyHonduras());
+    for(let i = 0; i < SEMANAS; i++){
+      const l = sumarDias(primero, -7 * i);
+      sem.append(el("option", {value: l, text: l + " a " + sumarDias(l, 6)}));
+    }
+    sem.value = rvLunes;
+    sem.addEventListener("change", () => { rvLunes = sem.value; recargarRevision("Al día"); });
+    const partes = [tituloRv, rvEstadoP];
+    if(!coord) partes.push(el("p", {class: "s", text: "Solo coordinación revisa y cierra (F2-8a). Aquí lo ves en solo lectura."}));
+    partes.push(etiqueta("Semana", sem));
+    const motivos = m => Array.isArray(m.revision_motivos) ? m.revision_motivos : [];
+    // Las salidas de cierre de coordinacion no salen aqui: son decision del propio coordinador.
+    const paraRevision = d.marcas.filter(m => motivos(m).length > 0 && !motivos(m).includes("cierre_coordinador"));
+    partes.push(lista("rvMarcas", "Marcas para revisión", paraRevision, m => {
+      const li = el("li", {data: {id: texto(m.id)}},
+        el("span", {class: "quien cliente", text: nombre(m.generador)}),
+        el("span", {class: "s", text: (texto(m.cliente_nombre) || texto(m.cliente_id)) + " · visita del " + texto(m.fecha_planificada)}),
+        el("span", {class: "marca", text: lineaMarca(m)}));
+      const r = d.revisiones.find(x => texto(x.marca_id) === texto(m.id));
+      if(r){
+        li.append(el("span", {class: "revision", text: (r.decision === "aprobada" ? "Aprobada" : "Rechazada") +
+          " el " + fechaHora(r.decidido_en) + " · " + texto(r.nota)}));
+      }else if(coord){
+        li.append(boton("aprobarMarca", "Aprobar", () => editorNota(li, "Aprobar marca",
+            (n, b) => revisar("pl_marca_revisar", {p_marca_id: m.id, p_decision: "aprobada", p_nota: n}, b))),
+          boton("rechazarMarca", "Rechazar", () => editorNota(li, "Rechazar marca",
+            (n, b) => revisar("pl_marca_revisar", {p_marca_id: m.id, p_decision: "rechazada", p_nota: n}, b))));
+      }
+      return li;
+    }));
+    const limite = sumarDias(hoyHonduras(), -2);
+    const viejas = d.visitas.filter(v => v.estado === "en_sitio" && texto(v.fecha_planificada) <= limite);
+    partes.push(lista("rvViejas", "En sitio sin cerrar (dos días o más): ya no se cierran con Salí", viejas, v => {
+      const li = el("li", {data: {id: texto(v.id)}},
+        el("span", {class: "cliente", text: texto(v.cliente_nombre) || texto(v.cliente_id)}),
+        el("span", {class: "s", text: cuando(v) + " · " + nombre(v.generador)}));
+      if(coord) li.append(boton("cerrarVisita", "Cerrar", () => editorNota(li, "Cerrar visita",
+        (n, b) => revisar("pl_visita_cerrar_en_sitio", {p_id: v.id, p_nota: n, p_version: v.version}, b))));
+      return li;
+    }));
+    $("revisionCaja").replaceChildren(...partes);
+  }
+
+  // ------------------------------------------------------------ P7: CYP --
+  // Metodos, factores (tal como los expresa la fuente, con su fuente y su anio) y metodo por
+  // producto. Esta seccion NO calcula ningun CYP (F2-19a) ni muestra skus.datos.dicosa.cyp
+  // (F2-18a). Sin valores de fabrica: los formularios nacen vacios. Escriben admin y
+  // coordinador; la base vuelve a comprobar todo, valida el factor y deja el historial.
+  const ESCRIBE_CYP = ["pl_metodo_guardar", "pl_factor_guardar", "pl_producto_metodo_guardar"];
+  const ROTULO_CYP = "CYP estimado de la demanda generada - uso interno";
+  const EXPRESIONES = [["unidades_por_cyp", "unidades por CYP"], ["cyp_por_unidad", "CYP por unidad"]];
+  const CY = {
+    nombre: "Falta el nombre o la unidad del método.",
+    metodo: "Elige el método.",
+    anio: "El año es un número entero de 1900 a 2100.",
+    valor: "El valor es un número mayor que 0.",
+    expresion: "Elige cómo expresa la fuente el factor.",
+    fuente: "La fuente lleva de 8 a 300 caracteres.",
+    unidades: "Las unidades por inner son un número mayor que 0.",
+    motivo: "El motivo lleva de 8 a 200 caracteres.",
+  };
+  let cyVuelta = 0, cyDatos = null;
+  const cyEstadoP = el("p", {id: "cyEstado", role: "status"});
+  const tituloCy = el("h2", {text: ROTULO_CYP});
+  function estadoCy(t){ cyEstadoP.textContent = t; }
+  function cerrarCyp(){
+    cyVuelta++;
+    cyDatos = null;
+    cyEstadoP.textContent = "";
+    $("cypCaja").replaceChildren();
+    $("cypCaja").hidden = true;
+  }
+  async function abrirCyp(){
+    if(saliendo || !TODO.includes(rolActual)) return;
+    if(!$("cypCaja").hidden){ cerrarCyp(); return; }
+    cerrarOtras("cypCaja");
+    $("cypCaja").replaceChildren(tituloCy, cyEstadoP);
+    $("cypCaja").hidden = false;
+    await recargarCyp("Al día");
+  }
+  async function recargarCyp(mensaje){
+    const mia = ++cyVuelta;
+    const email = enPantalla;
+    estadoCy("Cargando…");
+    try{
+      const d = {};
+      d.metodos = await rpc("pl_leer_metodos", {}, email);
+      d.factores = await rpc("pl_leer_cyp_factores", {}, email);
+      d.asignados = await rpc("pl_leer_producto_metodo", {}, email);
+      d.skus = await rpc("pl_leer_skus", {}, email);
+      if(mia !== cyVuelta) return;
+      for(const k of Object.keys(d)) if(!Array.isArray(d[k])) d[k] = [];
+      cyDatos = d;
+      pintarCyp();
+      estadoCy(mensaje);
+    }catch(e){
+      if(mia !== cyVuelta || falloComun(e)) return;
+      estadoCy(e.message || "No se pudo leer la configuración de CYP.");
+    }
+  }
+  // Unica forma de guardar en CYP: una funcion pl_* de la lista, y solo como admin o coordinador.
+  async function guardarCyp(fn, args, boton){
+    if(saliendo || !TODO.includes(rolActual) || !ESCRIBE_CYP.includes(fn)) return;
+    const email = enPantalla;
+    if(boton) boton.disabled = true;
+    estadoCy("Guardando…");
+    try{
+      await rpc(fn, args, email);
+    }catch(e){
+      if(boton) boton.disabled = false;
+      if(falloComun(e)) return;
+      if(e.tipo === "base" && e.status === 409){ await recargarCyp(CONFLICTO); return; }
+      estadoCy(mensajeEscritura(e));
+      return;
+    }
+    await recargarCyp("Guardado.");
+  }
+  // Numero escrito: null si esta vacio o no es un numero.
+  const numeroCy = v => { const t = texto(v).trim(); const n = Number(t); return t !== "" && Number.isFinite(n) ? n : null; };
+  const largoCy = (t, a, b) => t.length >= a && t.length <= b;
+  const campoFuente = v => campo("fuente", "text", v, "Fuente", {placeholder: "Fuente: documento, edición y tabla o página", maxLength: 300});
+  const campoMotivoCy = () => campo("motivo", "text", "", "Motivo", {placeholder: "Motivo (8 a 200 caracteres)", maxLength: 200});
+  // Abre o cierra el editor bajo una fila.
+  function editorCy(li, construir){
+    const abierto = li.querySelector(".editor");
+    if(abierto){ abierto.remove(); return; }
+    li.append(el("div", {class: "editor"}, ...construir()));
+  }
+  function elegir(sel, valor){
+    if([...sel.options].some(o => o.value === valor)) sel.value = valor;
+  }
+  function enviarMetodo(m, nombre, unidad, activo, motivo, b){
+    const n = nombre.value.trim(), u = unidad.value.trim(), mo = motivo.value.trim();
+    if(!n || !u){ estadoCy(CY.nombre); return; }
+    if(!largoCy(mo, 8, 200)){ estadoCy(CY.motivo); return; }
+    guardarCyp("pl_metodo_guardar", {p_id: m ? m.id : null, p_nombre: n, p_unidad: u, p_activo: activo,
+      p_motivo: mo, p_version: m ? m.version : null}, b);
+  }
+  function enviarFactor(f, metodoId, anioTxt, valorTxt, expresion, fuente, motivo, b){
+    if(!metodoId){ estadoCy(CY.metodo); return; }
+    const anio = numeroCy(anioTxt);
+    if(anio === null || !Number.isInteger(anio) || anio < 1900 || anio > 2100){ estadoCy(CY.anio); return; }
+    const valor = numeroCy(valorTxt);
+    if(valor === null || !(valor > 0)){ estadoCy(CY.valor); return; }
+    if(!EXPRESIONES.some(x => x[0] === expresion)){ estadoCy(CY.expresion); return; }
+    const fu = fuente.value.trim(), mo = motivo.value.trim();
+    if(!largoCy(fu, 8, 300)){ estadoCy(CY.fuente); return; }
+    if(!largoCy(mo, 8, 200)){ estadoCy(CY.motivo); return; }
+    guardarCyp("pl_factor_guardar", {p_id: f ? f.id : null, p_metodo_id: metodoId, p_anio: anio, p_valor: valor,
+      p_expresion: expresion, p_fuente: fu, p_motivo: mo, p_version: f ? f.version : null}, b);
+  }
+  function enviarProducto(codigo, a, sel, unidades, fuente, motivo, b){
+    const v = sel.value;
+    if(!v){ estadoCy(CY.metodo); return; }
+    const sin = v === "sin";
+    const u = numeroCy(unidades.value);
+    if(!sin && !(u !== null && u > 0)){ estadoCy(CY.unidades); return; }
+    const fu = fuente.value.trim(), mo = motivo.value.trim();
+    if(!largoCy(fu, 8, 300)){ estadoCy(CY.fuente); return; }
+    if(!largoCy(mo, 8, 200)){ estadoCy(CY.motivo); return; }
+    guardarCyp("pl_producto_metodo_guardar", {p_codigo: codigo, p_metodo_id: sin ? null : v, p_sin_cyp: sin,
+      p_unidades_por_inner: sin ? null : u, p_fuente: fu, p_motivo: mo, p_version: a ? a.version : null}, b);
+  }
+  function pintarCyp(){
+    const d = cyDatos;
+    const activos = d.metodos.filter(m => m.activo === true);
+    const nombreMetodo = id => { const m = d.metodos.find(x => texto(x.id) === texto(id)); return m ? texto(m.nombre) : texto(id); };
+    const selMetodo = (valor, conSin) => {
+      const s = el("select", {class: "metodo", aria: "Método"});
+      s.append(el("option", {value: "", text: "Elige el método"}));
+      if(conSin) s.append(el("option", {value: "sin", text: "No genera CYP"}));
+      for(const m of activos) s.append(el("option", {value: texto(m.id), text: texto(m.nombre)}));
+      elegir(s, valor);
+      return s;
+    };
+    const selExpresion = valor => {
+      const s = el("select", {class: "expresion", aria: "Cómo lo expresa la fuente"});
+      s.append(el("option", {value: "", text: "Elige cómo lo expresa la fuente"}));
+      for(const [v, t] of EXPRESIONES) s.append(el("option", {value: v, text: t}));
+      elegir(s, valor);
+      return s;
+    };
+    const partes = [tituloCy, cyEstadoP,
+      el("p", {class: "s nota", text: "Uso interno: no es una cifra oficial de DKT. Aquí se registran los métodos, los factores con su fuente y el método de cada producto; esta sección no calcula ningún CYP."})];
+
+    // Metodos.
+    const ulM = el("ul", {id: "cyMetodos"});
+    for(const m of d.metodos){
+      const li = el("li", {data: {id: texto(m.id)}},
+        el("span", {class: "nombre", text: texto(m.nombre)}),
+        el("span", {class: "s", text: "Unidad: " + texto(m.unidad) + (m.activo === true ? "" : " · inactivo")}));
+      li.append(boton("editar", "Editar", () => editorCy(li, () => {
+        const nombre = campo("nombre", "text", m.nombre, "Nombre del método", {maxLength: 80});
+        const unidad = campo("unidad", "text", m.unidad, "Unidad que usa la fuente", {maxLength: 80});
+        const activo = casilla("activo", m.activo === true, "Activo");
+        const motivo = campoMotivoCy();
+        const g = el("button", {type: "button", class: "guardar", text: "Guardar"});
+        g.addEventListener("click", () => enviarMetodo(m, nombre, unidad, activo.checked, motivo, g));
+        return [nombre, unidad, etiqueta("Activo", activo), motivo, g];
+      })));
+      ulM.append(li);
+    }
+    {
+      const nombre = campo("nombre", "text", "", "Nombre del método", {placeholder: "Nombre del método", maxLength: 80});
+      const unidad = campo("unidad", "text", "", "Unidad que usa la fuente", {placeholder: "Unidad que usa la fuente", maxLength: 80});
+      const motivo = campoMotivoCy();
+      const g = el("button", {type: "button", class: "guardar", text: "Agregar"});
+      g.addEventListener("click", () => enviarMetodo(null, nombre, unidad, true, motivo, g));
+      ulM.append(el("li", {class: "nuevo"}, nombre, unidad, motivo, g));
+    }
+    partes.push(el("h3", {text: "Métodos"}), ulM);
+
+    // Factores.
+    const ulF = el("ul", {id: "cyFactores"});
+    for(const f of d.factores){
+      const exp = (EXPRESIONES.find(x => x[0] === f.expresion) || [null, texto(f.expresion)])[1];
+      const li = el("li", {data: {id: texto(f.id)}},
+        el("span", {class: "metodo", text: nombreMetodo(f.metodo_id)}),
+        el("span", {class: "factor", text: "Año " + texto(f.anio) + " · " + texto(f.valor) + " " + exp}),
+        el("span", {class: "fuente", text: "Fuente: " + texto(f.fuente)}),
+        el("span", {class: "validado", text: "Validado el " + fechaHora(f.validado_en)}));
+      li.append(boton("editar", "Editar", () => editorCy(li, () => {
+        const valor = campo("valor", "number", f.valor, "Valor", {step: "any", min: "0"});
+        const expresion = selExpresion(texto(f.expresion));
+        const fuente = campoFuente(f.fuente);
+        const motivo = campoMotivoCy();
+        const g = el("button", {type: "button", class: "guardar", text: "Guardar"});
+        g.addEventListener("click", () => enviarFactor(f, f.metodo_id, texto(f.anio), valor.value, expresion.value, fuente, motivo, g));
+        return [valor, expresion, fuente, motivo, g];
+      })));
+      ulF.append(li);
+    }
+    {
+      const metodo = selMetodo("", false);
+      const anio = campo("anio", "number", "", "Año", {placeholder: "Año", step: "1"});
+      const valor = campo("valor", "number", "", "Valor", {placeholder: "Valor", step: "any", min: "0"});
+      const expresion = selExpresion("");
+      const fuente = campoFuente("");
+      const motivo = campoMotivoCy();
+      const g = el("button", {type: "button", class: "guardar", text: "Agregar"});
+      g.addEventListener("click", () => enviarFactor(null, metodo.value, anio.value, valor.value, expresion.value, fuente, motivo, g));
+      ulF.append(el("li", {class: "nuevo"}, metodo, anio, valor, expresion, fuente, motivo, g));
+    }
+    partes.push(el("h3", {text: "Factores de conversión"}), ulF);
+
+    // Metodo por producto.
+    const ulP = el("ul", {id: "cyProductos"});
+    for(const s of d.skus){
+      const codigo = texto(s.codigo);
+      const a = d.asignados.find(x => texto(x.codigo) === codigo) || null;
+      const li = el("li", {data: {id: codigo}},
+        el("span", {class: "producto", text: [codigo, texto(s.nombre), texto(s.categoria)].filter(Boolean).join(" · ") +
+          (s.fuera_catalogo === true ? " · fuera de catálogo" : "")}),
+        el("span", {class: "asignado", text: !a ? "Sin método asignado" : a.sin_cyp === true ? "No genera CYP"
+          : "Método: " + nombreMetodo(a.metodo_id) + " · unidades por inner: " + texto(a.unidades_por_inner)}));
+      if(a) li.append(el("span", {class: "fuente", text: "Fuente: " + texto(a.fuente)}));
+      li.append(boton("editar", a ? "Editar" : "Asignar", () => editorCy(li, () => {
+        const sel = selMetodo(a ? (a.sin_cyp === true ? "sin" : texto(a.metodo_id)) : "", true);
+        const unidades = campo("unidades", "number", a && a.sin_cyp !== true ? a.unidades_por_inner : "", "Unidades por inner",
+          {placeholder: "Unidades por inner", step: "any", min: "0"});
+        const fuente = campoFuente(a ? a.fuente : "");
+        const motivo = campoMotivoCy();
+        const g = el("button", {type: "button", class: "guardar", text: "Guardar"});
+        g.addEventListener("click", () => enviarProducto(codigo, a, sel, unidades, fuente, motivo, g));
+        return [sel, unidades, fuente, motivo, g];
+      })));
+      ulP.append(li);
+    }
+    partes.push(el("h3", {text: "Método por producto"}), ulP);
+    if(!d.skus.length) partes.push(el("p", {class: "s", text: "No hay productos."}));
+    $("cypCaja").replaceChildren(...partes);
+  }
+
+  $("cyp").addEventListener("click", () => { abrirCyp(); });
+  $("revision").addEventListener("click", () => { abrirRevision(); });
+  $("marcas").addEventListener("click", () => { abrirMarcas(); });
+  $("aviso").addEventListener("click", () => { abrirAviso(); });
+  $("semana").addEventListener("click", () => { abrirSemana(); });
+  $("aprobar").addEventListener("click", () => { abrirAprobar(); });
+  $("config").addEventListener("click", () => { abrirConfig(); });
+
+  $("actualizar").addEventListener("click", () => { cargar(); });
+
+  // Volver: en la misma pestana y sin dejar esta pagina en Atras; antes espera la
+  // renovacion en curso, para no cortarla despues de que la base ya roto el token.
+  async function volver(ev){
+    ev.preventDefault();
+    if(saliendo) return;
+    saliendo = true;
+    const p = enCurso;
+    if(p){ try{ await p; }catch(e){} }
+    location.replace(VENTAS);
+  }
+  $("volver").addEventListener("click", volver);
+  $("volver").addEventListener("auxclick", ev => { if(ev.button === 1) volver(ev); });
+
+  // Otra pestana cambio la sesion: otro usuario limpia y vuelve a leer; desconexion manda a Ventas.
+  addEventListener("storage", ev => {
+    if(saliendo || (ev.key !== SES && ev.key !== CFG && ev.key !== null)) return;
+    const s = sesion();
+    if(!s || !conexion()){ vuelta++; enPantalla = null; limpiarPantalla(); irVentas(); return; }
+    if(s.email !== enPantalla){ limpiarPantalla(); cargar(); }
+  });
+  // Si el navegador la trae de la cache de Atras, se vuelve a leer todo.
+  addEventListener("pageshow", ev => { if(ev.persisted) location.reload(); });
+
+  // P8: service worker solo de esta pagina (alcance ./planificacion.html; index.html queda
+  // fuera). Si el navegador no lo admite o lo bloquea, la pagina sigue igual.
+  try{
+    if("serviceWorker" in navigator)
+      navigator.serviceWorker.register("./sw-planificacion.js", {scope: "./planificacion.html"}).catch(() => {});
+  }catch(e){}
+
+  cargar();
+})();
+</script>
+</body>
+</html>

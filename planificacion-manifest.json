@@ -1,0 +1,15 @@
+{
+  "id": "./planificacion.html",
+  "name": "Planificación",
+  "short_name": "Planificación",
+  "lang": "es",
+  "start_url": "./planificacion.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1f4e79",
+  "icons": [
+    { "src": "./planificacion-icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./planificacion-icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
